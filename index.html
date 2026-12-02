@@ -352,7 +352,7 @@
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-400">Terms that often come out in the board exam, grouped by subject area.</p>
                 </div>
-                <button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto shadow-lg"><i class="fa-solid fa-house"></i> Back to Home</button>
+                <div class="flex flex-wrap gap-2 self-start sm:self-auto"><span id="libAdminBtns" class="flex flex-wrap gap-2"></span><button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg"><i class="fa-solid fa-house"></i> Back to Home</button></div>
             </div>
 
             <div class="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
@@ -414,36 +414,122 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Full Admin Control Panel with Realtime Dashboard -->
-    <div id="adminPanelModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center hidden p-2 sm:p-4 overflow-y-auto">
-        <div class="bg-cardbg border border-cardborder rounded-2xl max-w-5xl w-full my-auto space-y-5 shadow-2xl p-4 sm:p-8 max-h-[95vh] overflow-y-auto">
-            
-            <!-- Panel Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-cardborder">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-crimson-600"></i> Admin Management Center
-                    </h2>
-                    <p class="text-[11px] sm:text-xs text-gray-400">Realtime User Analytics, Exam Submissions, and Document Management.</p>
+    <!-- MODAL 2: Admin panel (tabs: Scores · Books · Test Papers · Terms · Admins) -->
+    <div id="adminPanelModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-start justify-center hidden p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-cardbg border border-cardborder rounded-2xl max-w-5xl w-full my-2 sm:my-6 shadow-2xl p-4 sm:p-6 space-y-4">
+
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-cardborder">
+                <div class="min-w-0">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-sliders text-crimson-600"></i> Admin Panel</h2>
+                    <p id="adminWho" class="text-[11px] sm:text-xs text-gray-400 truncate"></p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="adminSignOut()" class="px-3 py-1.5 bg-darkbg border border-cardborder rounded-xl text-xs text-gray-400 hover:text-white" title="Sign out">
-                        <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline"> Sign out</span>
-                    </button>
-                    <button onclick="closeAdminPanelModal()" class="px-3 py-1.5 bg-darkbg border border-cardborder rounded-xl text-xs text-gray-300 hover:text-white">
-                        <i class="fa-solid fa-xmark"></i> Close
-                    </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="adminSignOut()" class="px-3 py-1.5 bg-darkbg border border-cardborder rounded-xl text-xs text-gray-400 hover:text-white" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline"> Sign out</span></button>
+                    <button onclick="closeAdminPanelModal()" class="px-3 py-1.5 bg-darkbg border border-cardborder rounded-xl text-xs text-gray-300 hover:text-white"><i class="fa-solid fa-xmark"></i> Close</button>
                 </div>
             </div>
 
-            <!-- SECTION REALTIME DASHBOARD & METRICS -->
-            <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-4">
+            <!-- Tabs -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" id="apTabs">
+                <button data-ap="books" onclick="apTab('books')" class="ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-book"></i> Books</button>
+                <button data-ap="terms" onclick="apTab('terms')" class="ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-spell-check"></i> Library Terms</button>
+                <button data-ap="papers" onclick="apTab('papers')" class="ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-file-circle-question"></i> Test Papers</button>
+                <button data-ap="scores" onclick="apTab('scores')" class="ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-chart-line"></i> Exam Scores</button>
+                <button data-ap="admins" onclick="apTab('admins')" class="ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-user-shield"></i> Admins</button>
+            </div>
+
+            <!-- BOOKS -->
+            <section id="ap-books" class="ap-sec grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-crimson-500"></i> Upload books</h3>
+                    <p class="text-[11px] text-gray-400 leading-relaxed"><b class="text-gray-200">PDF</b> → shows in Library › Reviewer Books, opens in the book reader, <u>and</u> its text becomes searchable in the search bar (answers link to the page). <b class="text-gray-200">TXT</b> → searchable notes only. Max 50 MB per file.</p>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Subject area</label>
+                        <select id="bkArea" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600">
+                            <option value="CLJ">1. Criminal Law & Jurisprudence (CLJ)</option>
+                            <option value="LEA">2. Law Enforcement Administration (LEA)</option>
+                            <option value="CDI">3. Crime Detection & Investigation (CDI)</option>
+                            <option value="FS">4. Forensic Science (FS)</option>
+                            <option value="CA">5. Correctional Administration (CA)</option>
+                            <option value="CRIM">6. Criminology / Sociology (CRIM)</option>
+                        </select>
+                    </div>
+                    <label id="bkDrop" class="block border-2 border-dashed border-cardborder hover:border-crimson-600 rounded-xl p-5 text-center text-xs text-gray-400 cursor-pointer transition">
+                        <i class="fa-solid fa-file-pdf text-2xl text-crimson-600 block mb-2"></i><b class="text-gray-200">Tap to choose PDFs</b> or drag them here
+                        <input type="file" id="bkInput" multiple accept=".pdf,.txt" class="hidden">
+                    </label>
+                    <div id="bkQueue" class="space-y-2"></div>
+                    <button type="button" id="bkGo" onclick="bkUploadAll()" disabled class="w-full bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl text-xs transition disabled:opacity-40 flex items-center justify-center gap-2"><i class="fa-solid fa-upload"></i> Upload</button>
+                </div>
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-book-open text-crimson-500"></i> Uploaded books</h3>
+                        <span id="bkCount" class="text-[11px] text-gray-500"></span>
+                    </div>
+                    <div id="bkList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+                    <p class="text-[10px] text-gray-500">The 6 built-in board review books are part of the website itself and are always shown.</p>
+                    <div class="pt-3 border-t border-cardborder space-y-2">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold text-xs text-white flex items-center gap-2"><i class="fa-solid fa-note-sticky text-crimson-500"></i> Searchable notes (TXT / older uploads)</h4>
+                            <button onclick="clearAllDocs()" class="text-[11px] text-crimson-500 hover:underline">Delete all notes</button>
+                        </div>
+                        <div id="adminDocsList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TERMS -->
+            <section id="ap-terms" class="ap-sec hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-plus text-crimson-500"></i> Add terms to the Library</h3>
+                    <select id="trArea" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600">
+                        <option value="CLJ">Criminal Law & Jurisprudence</option><option value="LEA">Law Enforcement Administration</option><option value="CDI">Crime Detection & Investigation</option><option value="FS">Forensic Science</option><option value="CA">Correctional Administration</option><option value="CRIM">Criminology</option>
+                    </select>
+                    <form onsubmit="trAddOne(event)" class="space-y-2">
+                        <input id="trTerm" required placeholder="Term, e.g. Mala in se" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600">
+                        <textarea id="trMeaning" required rows="2" placeholder="Meaning" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600"></textarea>
+                        <label class="flex items-center gap-2 text-[11px] text-gray-400"><input type="checkbox" id="trPast" class="accent-red-600"> Came out in past tests</label>
+                        <button type="submit" class="w-full bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl text-xs">Add term</button>
+                    </form>
+                    <div class="pt-3 border-t border-cardborder space-y-2">
+                        <h4 class="text-xs font-bold text-white">…or paste many at once</h4>
+                        <textarea id="trBulk" rows="5" placeholder="One per line:&#10;Felony - An act or omission punishable by law&#10;Dolo: Deliberate intent" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600 font-mono"></textarea>
+                        <button type="button" onclick="trAddBulk()" class="w-full bg-cardborder hover:bg-gray-700 text-white text-xs py-2.5 rounded-xl">Add all lines</button>
+                    </div>
+                </div>
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3 min-w-0">
+                    <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-list text-crimson-500"></i> Terms you added</h3><span id="trCount" class="text-[11px] text-gray-500"></span></div>
+                    <input id="trFilter" oninput="trRenderList()" placeholder="Filter..." class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600">
+                    <div id="trList" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
+                    <p class="text-[10px] text-gray-500">Built-in terms are part of the website. Added terms show in the Library with the built-in ones.</p>
+                </div>
+            </section>
+
+            <!-- TEST PAPERS -->
+            <section id="ap-papers" class="ap-sec hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-file-circle-question text-crimson-500"></i> Upload Test Paper</h3>
+                    <p class="text-[11px] text-gray-500">Numbered questions with A–D choices. The answer key can be inside the paper ("Answer: B" or an ANSWER KEY list) or typed below. Questions are added to the Mock Exam.</p>
+                    <form onsubmit="handlePaperUpload(event)" class="space-y-2.5">
+                        <select id="paperPillar" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600"><option value="CLJ">Criminal Law Jurisprudence</option><option value="LEA">Law Enforcement Administration</option><option value="CDI">Crime Detection & Investigation</option><option value="FS">Forensic Science</option><option value="CA">Correctional Administration</option><option value="CRIM">Criminology / Sociology</option></select>
+                        <input type="text" id="paperTitle" placeholder="Test paper title (optional)" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600" />
+                        <input type="file" id="paperFile" accept=".pdf,.txt" required class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cardborder file:text-white" />
+                        <textarea id="paperKey" rows="2" placeholder="Answer key if not in the file, e.g. 1.B 2.D 3.A ..." class="w-full bg-cardbg border border-cardborder rounded-xl p-2 text-[11px] text-white outline-none focus:border-crimson-600 font-mono"></textarea>
+                        <button type="submit" class="w-full bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold py-2.5 rounded-xl transition">Upload & Extract Questions</button>
+                        <p id="paperStatus" class="hidden text-[11px] text-crimson-400 font-mono"></p>
+                    </form>
+                </div>
+                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3 min-w-0">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-list-check text-crimson-500"></i> Uploaded test papers</h3>
+                    <div id="adminPapersList" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+                </div>
+            </section>
+
+            <!-- EXAM SCORES -->
+            <section id="ap-scores" class="ap-sec hidden bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cardborder/60 pb-3">
-                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
-                        <i class="fa-solid fa-chart-line text-crimson-500"></i> Realtime Exam Scores & Active Users
-                    </h3>
+                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-crimson-500"></i> Realtime Exam Scores & Active Users</h3>
                     <div class="flex items-center gap-3">
-                        <!-- ACTIVE USERS (EXCLUSIVE TO ADMIN PANEL) -->
                         <span class="text-[11px] sm:text-xs font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
                             <i class="fa-solid fa-users"></i> Online: <span id="adminActiveUsers">1</span>
@@ -451,115 +537,31 @@
                         <button onclick="clearRealtimeResults()" class="text-[11px] text-gray-500 hover:text-crimson-500 underline">Clear Log</button>
                     </div>
                 </div>
-
-                <!-- Realtime Results Table (Mobile Responsive Wrapper) -->
                 <div class="overflow-x-auto -mx-2 px-2">
                     <table class="w-full text-left text-xs text-gray-300 min-w-[500px]">
                         <thead class="bg-cardbg text-gray-400 uppercase font-mono text-[10px] border-b border-cardborder">
-                            <tr>
-                                <th class="p-2">Time</th>
-                                <th class="p-2">Examinee Username</th>
-                                <th class="p-2">Pillar</th>
-                                <th class="p-2">Score</th>
-                                <th class="p-2">%</th>
-                                <th class="p-2">Status</th>
-                            </tr>
+                            <tr><th class="p-2">Time</th><th class="p-2">Examinee Username</th><th class="p-2">Pillar</th><th class="p-2">Score</th><th class="p-2">%</th><th class="p-2">Status</th></tr>
                         </thead>
                         <tbody id="realtimeScoreTableBody" class="divide-y divide-cardborder/50 font-mono text-[11px]">
-                            <!-- Live user test scores append here -->
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-gray-500 italic">No examinee tests submitted yet.</td>
-                            </tr>
+                            <tr><td colspan="6" class="text-center py-4 text-gray-500 italic">No examinee tests submitted yet.</td></tr>
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                
-                <!-- Section A: Document Uploader -->
-                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
-                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
-                        <i class="fa-solid fa-file-arrow-up text-crimson-500"></i> Upload Reviewer Document
-                    </h3>
-                    
-                    <form onsubmit="handleDocumentUpload(event)" class="space-y-3">
-                        <div>
-                            <label class="block text-[11px] text-gray-400 mb-1">Target Pillar</label>
-                            <select id="uploadPillar" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600">
-                                <option value="CLJ">1. Criminal Law Jurisprudence (CLJ)</option>
-                                <option value="LEA">2. Law Enforcement Administration (LEA)</option>
-                                <option value="CDI">3. Crime Detection & Investigation (CDI)</option>
-                                <option value="FS">4. Forensic Science (FS)</option>
-                                <option value="CA">5. Correctional Administration (CA)</option>
-                                <option value="CRIM">6. Criminology / Sociology (CRIM)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] text-gray-400 mb-1">Document Title</label>
-                            <input type="text" id="uploadTitle" placeholder="e.g. Revised Penal Code Book 1 Notes" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600" required />
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] text-gray-400 mb-1">Upload File (PDF / TXT)</label>
-                            <input type="file" id="uploadFile" accept=".pdf,.txt" class="w-full text-xs text-gray-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-xl file:border-0 file:text-xs file:bg-crimson-950 file:text-crimson-400 hover:file:bg-crimson-900 cursor-pointer" required />
-                        </div>
-
-                        <button type="submit" id="uploadSubmitBtn" class="w-full bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> Parse & Save Document
-                        </button>
-                    </form>
-                    <div id="uploadStatus" class="text-xs text-emerald-400 hidden font-mono"></div>
-                </div>
-
-                <!-- Section: Test Papers -->
-                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
-                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2"><i class="fa-solid fa-file-circle-question text-crimson-500"></i> Upload Test Paper</h3>
-                    <p class="text-[11px] text-gray-500">Numbered questions with A–D choices. The answer key can be inside the paper ("Answer: B" or an ANSWER KEY list) or typed below.</p>
-                    <form onsubmit="handlePaperUpload(event)" class="space-y-2.5">
-                        <select id="paperPillar" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600"><option value="CLJ">Criminal Law Jurisprudence</option><option value="LEA">Law Enforcement Administration</option><option value="CDI">Crime Detection & Investigation</option><option value="FS">Forensic Science</option><option value="CA">Correctional Administration</option><option value="CRIM">Criminology / Sociology</option></select>
-                        <input type="text" id="paperTitle" placeholder="Test paper title (optional)" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600" />
-                        <input type="file" id="paperFile" accept=".pdf,.txt" required class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cardborder file:text-white" />
-                        <textarea id="paperKey" rows="2" placeholder="Answer key if not in the file, e.g. 1.B 2.D 3.A ..." class="w-full bg-cardbg border border-cardborder rounded-xl p-2 text-[11px] text-white outline-none focus:border-crimson-600 font-mono"></textarea>
-                        <button type="submit" class="w-full bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold py-2.5 rounded-xl transition">Upload & Extract Questions</button>
-                        <p id="paperStatus" class="hidden text-[11px] text-crimson-400 font-mono"></p>
-                    </form>
-                    <div id="adminPapersList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-                </div>
-
-                <!-- Section B: Admins & Collaborators -->
-                <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
-                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
-                        <i class="fa-solid fa-user-shield text-crimson-500"></i> Admins & Collaborators
-                    </h3>
-                    <p id="adminWho" class="text-[11px] text-gray-500"></p>
-                    <div id="adminList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
-                    <form id="addAdminForm" onsubmit="addAdmin(event)" class="hidden space-y-2 pt-2 border-t border-cardborder">
-                        <input type="email" id="newAdminEmail" required placeholder="collaborator@gmail.com" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600" />
-                        <div class="flex gap-2">
-                            <select id="newAdminRole" class="flex-1 bg-cardbg border border-cardborder rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-crimson-600"><option value="admin">Collaborator</option><option value="owner">Owner</option></select>
-                            <button type="submit" class="bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-medium px-4 rounded-xl transition">Add</button>
-                        </div>
-                        <p class="text-[10px] text-gray-500">Collaborators can upload, edit and delete content. Owners can also add or remove collaborators. They sign in with Google using this exact e-mail.</p>
-                    </form>
-                </div>
-
-            </div>
-
-            <!-- Section C: Storage Document Management -->
-            <div class="bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
-                        <i class="fa-solid fa-database text-crimson-500"></i> Stored Documents
-                    </h3>
-                    <button onclick="clearAllDocs()" class="text-xs text-crimson-500 hover:underline">Reset Core Codals</button>
-                </div>
-                <div id="adminDocsList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
-
+            <!-- ADMINS -->
+            <section id="ap-admins" class="ap-sec hidden bg-darkbg p-4 sm:p-5 rounded-2xl border border-cardborder space-y-3 max-w-xl">
+                <h3 class="font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-user-shield text-crimson-500"></i> Admins & Collaborators</h3>
+                <div id="adminList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                <form id="addAdminForm" onsubmit="addAdmin(event)" class="hidden space-y-2 pt-2 border-t border-cardborder">
+                    <input type="email" id="newAdminEmail" required placeholder="collaborator@gmail.com" class="w-full bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600" />
+                    <div class="flex gap-2">
+                        <select id="newAdminRole" class="flex-1 bg-cardbg border border-cardborder rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-crimson-600"><option value="admin">Collaborator</option><option value="owner">Owner</option></select>
+                        <button type="submit" class="bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-medium px-5 rounded-xl transition">Add</button>
+                    </div>
+                    <p class="text-[10px] text-gray-500">Collaborators can upload, edit and delete content. Owners can also add or remove collaborators. They sign in (5 taps on the logo) with Google using this exact e-mail.</p>
+                </form>
+            </section>
         </div>
     </div>
 
@@ -611,6 +613,7 @@
             const badge = document.getElementById('adminBadge');
             if (badge) badge.classList.toggle('hidden', !cloud.role);
             if (window.msRender) window.msRender();
+            if (window.renderLibrary) window.renderLibrary();
         };
 
         // Online users (Supabase Realtime presence — no table needed)
@@ -664,13 +667,30 @@
             } catch (err) { console.error("Cloud submission error:", err); }
         };
 
-        // Uploaded reviewer documents (searchable text)
+        // Uploaded reviewer documents (searchable text). Book text is big, so each browser keeps a copy
+        // (IndexedDB) and only downloads documents it doesn't have yet.
+        const idb = {
+            open() { return this.p || (this.p = new Promise((res, rej) => { const r = indexedDB.open('ifscrn-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+            async all() { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('docs').objectStore('docs').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+            async put(rows) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('docs', 'readwrite'); rows.forEach(r => t.objectStore('docs').put(r)); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+            async del(ids) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('docs', 'readwrite'); ids.forEach(i => t.objectStore('docs').delete(i)); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+        };
         window.syncCloudDocs = async function () {
             if (!sb) return false;
             try {
-                const cloudDocs = must(await sb.from('documents').select('id,pillar,title,content,source').order('created_at', { ascending: false }));
-                window.documents = cloudDocs;   // the cloud is the source of truth
-                try { localStorage.setItem('criminology_docs', JSON.stringify(cloudDocs)); } catch (e) {}
+                const index = must(await sb.from('documents').select('id,pillar,title,source,book_id,page_from,created_at').order('created_at', { ascending: false }));
+                let cached = [];
+                try { cached = await idb.all(); } catch (e) {}
+                const have = new Map(cached.map(d => [d.id, d]));
+                const need = index.filter(r => !have.has(r.id)).map(r => r.id);
+                for (let i = 0; i < need.length; i += 10) {
+                    const rows = must(await sb.from('documents').select('id,content').in('id', need.slice(i, i + 10)));
+                    rows.forEach(r => have.set(r.id, r));
+                    try { await idb.put(rows.map(r => ({ id: r.id, content: r.content }))); } catch (e) {}
+                }
+                const gone = cached.filter(d => !index.some(r => r.id === d.id)).map(d => d.id);
+                if (gone.length) { try { await idb.del(gone); } catch (e) {} }
+                window.documents = index.map(r => ({ ...r, content: (have.get(r.id) || {}).content || '' }));
                 if (window.renderRepository) window.renderRepository();
                 if (window.renderAdminDocsList) window.renderAdminDocsList();
                 return true;
@@ -678,7 +698,7 @@
         };
         window.saveDocToCloud = async function (newDoc) {
             if (!sb) return false;
-            try { must(await sb.from('documents').insert({ id: newDoc.id, pillar: newDoc.pillar, title: newDoc.title, content: newDoc.content, source: newDoc.source || '' })); return true; }
+            try { must(await sb.from('documents').insert({ id: newDoc.id, pillar: newDoc.pillar, title: newDoc.title, content: newDoc.content, source: newDoc.source || '', book_id: newDoc.book_id || null, page_from: newDoc.page_from || null })); return true; }
             catch (err) { window.lastCloudError = err.message; return false; }
         };
         window.deleteDocFromCloud = async function (id) {
@@ -687,7 +707,17 @@
         };
         window.deleteAllDocsFromCloud = async function () {
             if (!sb) return false;
-            try { must(await sb.from('documents').delete().not('id', 'is', null)); return true; } catch (err) { return false; }
+            try { must(await sb.from('documents').delete().is('book_id', null)); return true; } catch (err) { return false; }   // text-only notes; books keep their text
+        };
+
+        // Uploaded books (Library → Reviewer Books) and added Library terms
+        window.syncCloudBooks = async function () {
+            if (!sb) return [];
+            try { return must(await sb.from('books').select('*').order('sort').order('created_at')); } catch (e) { console.warn(e); return []; }
+        };
+        window.syncCloudTerms = async function () {
+            if (!sb) return [];
+            try { return must(await sb.from('terms').select('*').order('term')); } catch (e) { console.warn(e); return []; }
         };
 
         // Uploaded test papers (mock exam questions)
@@ -866,8 +896,8 @@
                 try { localExamResults = JSON.parse(storedResults); } catch(e){}
             }
 
-            await loadDocuments();
-            await loadPapers();
+            window.docsReady = loadDocuments();
+            await Promise.all([loadPapers(), loadBooks(), loadTerms()]);
             renderRepository();
             routeFromHash();
         });
@@ -956,20 +986,21 @@
 
         // Turns a stored part into whole sentences/lines only: cut-off starts and ends of a part are dropped
         function textUnits(raw) {
-            const lines = String(raw).split('\n').map(cleanText).filter(Boolean);
+            const lines = [], lineNo = [];
+            String(raw).split('\n').forEach((l, i) => { const c = cleanText(l); if (c) { lines.push(c); lineNo.push(i); } });
             if (!lines.length) return [];
             lines[0] = lines[0].replace(/^[a-z][^.!?]*[.!?]\s+(?=[A-Za-z0-9"“(])/, '');
             const last = lines.length - 1;
             if (!/[.!?:;)"”]$/.test(lines[last])) lines[last] = lines[last].replace(/(?<=[.!?])[^.!?]{0,400}$/, '');
-            const units = []; units.item = [];      // item[i] = this unit came from a bullet / numbered line
-            lines.forEach(l => {
+            const units = []; units.item = []; units.line = [];      // item[i] = this unit came from a bullet / numbered line
+            lines.forEach((l, li) => {
                 const isItem = /^(?:[-–—•●▪✓*]\s+|\(?[A-Za-z]{1,2}[.)]\s+|\d{1,2}[.)]\s+)/.test(l);
                 splitSmart(l).map(cutMarker).forEach(u => {
                     while (u.length > 1600) {           // extremely long run-ons: break at a word boundary
                         let cut = u.lastIndexOf(' ', 1500);
-                        units.push(u.slice(0, cut)); units.item.push(isItem); u = u.slice(cut + 1);
+                        units.push(u.slice(0, cut)); units.item.push(isItem); units.line.push(lineNo[li]); u = u.slice(cut + 1);
                     }
-                    if (u.length >= 12) { units.push(u); units.item.push(isItem); }
+                    if (u.length >= 12) { units.push(u); units.item.push(isItem); units.line.push(lineNo[li]); }
                 });
             });
             return units;
@@ -982,7 +1013,7 @@
             const list = [], docs = [];
             all.forEach((d, di) => {
                 const units = textUnits(d.content);
-                docs.push({ units });
+                docs.push({ units, meta: d });
                 const push = (from, to) => { const text = units.slice(from, to + 1).join('\n'); list.push({ pillar: d.pillar, title: d.title, text, lower: (d.title + " " + text).toLowerCase(), dIdx: di, from, to }); };
                 let s0 = 0, len = 0, lastTo = -1;
                 units.forEach((u, i) => {
@@ -1402,15 +1433,6 @@
             const s = document.getElementById('pvIdx'); if (s) s.textContent = '';
         }
 
-        function renderBookList() {
-            const el = document.getElementById('bookList'); if (!el) return;
-            el.innerHTML = BOOK_ORDER.map(a => `
-                <button type="button" onclick="openBook('${a}')" class="w-full text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl p-3 transition group flex items-center gap-3">
-                    <span class="w-11 h-11 shrink-0 rounded-lg bg-crimson-950 border border-crimson-900 text-crimson-400 font-bold text-[11px] flex items-center justify-center">${a}</span>
-                    <span class="min-w-0"><span class="block text-sm font-semibold text-white leading-tight">${BOOK_NAMES[a]}</span><span class="block text-[11px] text-gray-500 mt-0.5">${BOOK_PAGES[a]} pages · Read or download</span></span>
-                    <i class="fa-solid fa-up-right-and-down-left-from-center text-gray-600 group-hover:text-crimson-500 text-xs ml-auto"></i>
-                </button>`).join('');
-        }
         window.addEventListener('DOMContentLoaded', () => { renderBookList(); const q = document.getElementById('userQuery'); if (q) { q.addEventListener('input', suggestQ); q.addEventListener('focus', suggestQ); } });
 
 
@@ -1424,6 +1446,7 @@
             document.getElementById('aiLoading').classList.remove('hidden');
             document.getElementById('aiOutputContent').innerHTML = '';
             const ready = await window.embeddedReady;
+            if (window.docsReady) await window.docsReady;
             document.getElementById('aiLoading').classList.add('hidden');
             if (!ready) {
                 document.getElementById('aiOutputContent').innerHTML = `<div class="bg-darkbg/40 p-4 sm:p-6 rounded-2xl border border-cardborder text-sm text-gray-300">The library could not load in this browser${window.embeddedError ? ' (' + escHtml(window.embeddedError) + ')' : ''}. Please update your browser and reload the page.</div>`;
@@ -1482,6 +1505,11 @@
 
                 html += sectionHead('Short Answer');
                 html += `<div class="border-l-2 border-crimson-600 pl-3 sm:pl-4 text-gray-100 leading-7">${ans}</div>`;
+                const srcMeta = (passageCache.docs[best.dIdx] || {}).meta || {};
+                if (srcMeta.book_id && du.line && du.line[a] != null) {
+                    const pg = (srcMeta.page_from || 1) + du.line[a];
+                    html += `<button type="button" onclick="openCloudBook('${srcMeta.book_id}', ${pg})" class="mt-4 text-xs bg-cardbg border border-cardborder hover:border-crimson-700 text-gray-200 px-3.5 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-book-open text-crimson-500"></i>Open this in the book · ${escHtml(srcMeta.title)}, page ${pg}</button>`;
+                }
 
                 // Key Points: other complete sentences that match the question
                 const need = Math.max(1, Math.ceil(words.length / 2)), seen = new Set(), points = [];
@@ -1876,16 +1904,17 @@
         function renderLibrary() {
             const list = document.getElementById('libList');
             if (!list) return;
+            const TERMS = allTerms();
             const words = (document.getElementById('libSearch').value || '').toLowerCase().split(/\s+/).filter(Boolean);
             const match = e => words.every(w => (e.t + ' ' + e.d).toLowerCase().includes(w));
             const pill = (code, label, n) => `<button onclick="setLibArea('${code}')" class="text-xs px-3 py-1.5 rounded-xl border transition ${libArea === code ? 'bg-crimson-600 border-crimson-600 text-white' : 'bg-cardbg border-cardborder text-gray-300 hover:border-crimson-700'}">${label} <span class="opacity-60">${n}</span></button>`;
-            document.getElementById('libPills').innerHTML = pill('ALL', 'All areas', GLOSSARY.filter(match).length) +
-                LIB_AREAS.map(([c, n]) => pill(c, n, GLOSSARY.filter(e => e.a === c && match(e)).length)).join('');
+            document.getElementById('libPills').innerHTML = pill('ALL', 'All areas', TERMS.filter(match).length) +
+                LIB_AREAS.map(([c, n]) => pill(c, n, TERMS.filter(e => e.a === c && match(e)).length)).join('');
 
             let html = '';
             LIB_AREAS.forEach(([code, name]) => {
                 if (libArea !== 'ALL' && libArea !== code) return;
-                const items = GLOSSARY.filter(e => e.a === code && match(e)).sort((x, y) => {
+                const items = TERMS.filter(e => e.a === code && match(e)).sort((x, y) => {
                     const xt = words.some(w => x.t.toLowerCase().includes(w)) ? 0 : 1, yt = words.some(w => y.t.toLowerCase().includes(w)) ? 0 : 1;
                     return xt - yt || x.t.localeCompare(y.t);
                 });
@@ -1896,12 +1925,15 @@
                         <div class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-1.5 hover:border-crimson-800 transition">
                             <div class="flex items-start justify-between gap-2">
                                 <h4 class="font-bold text-white text-sm">${escHtml(e.t)}</h4>
-                                ${e.s ? '<span class="shrink-0 text-[10px] px-2 py-0.5 rounded-lg bg-crimson-950 text-crimson-400 border border-crimson-900">In past tests</span>' : ''}
+                                <span class="flex items-center gap-1 shrink-0">${e.s ? '<span class="shrink-0 text-[10px] px-2 py-0.5 rounded-lg bg-crimson-950 text-crimson-400 border border-crimson-900">In past tests</span>' : ''}${e.id && msAdmin() ? msBtn('term-edit', e.id, 'fa-pen', 'Edit') + msBtn('term-del', e.id, 'fa-trash', 'Delete') : ''}</span>
                             </div>
                             <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">${escHtml(e.d)}</p>
                         </div>`).join('') + `</div></section>`;
             });
             list.innerHTML = html || '<p class="text-sm text-gray-400">No terms match your search. Try a shorter word or choose "All areas".</p>';
+            renderBookList();
+            const ab = document.getElementById('libAdminBtns');
+            if (ab) ab.innerHTML = msAdmin() ? `<button type="button" onclick="openAdminPanelModal('terms')" class="text-xs bg-darkbg border border-cardborder hover:border-crimson-600 text-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Add terms</button><button type="button" onclick="openAdminPanelModal('books')" class="text-xs bg-darkbg border border-cardborder hover:border-crimson-600 text-gray-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> Upload book</button>` : '';
         }
         function renderRepository() { renderLibrary(); }
 
@@ -1917,6 +1949,263 @@
             const m = document.getElementById('modeToggleM');
             if (m) m.innerHTML = `<i class="fa-solid ${icon} text-crimson-500"></i> <span>${toM ? 'Masteral (MSCJ)' : 'Bachelor (BSCrim) — Board Review'}</span>`;
         }
+
+
+        // ================= LIBRARY UPLOADS: books per area + added terms (Supabase) =================
+        window.cloudBooks = [];
+        window.cloudTerms = [];
+        const AREA_NAMES = Object.fromEntries(LIB_AREAS);
+        const bookUrl = b => sb.storage.from(MS_BUCKET).getPublicUrl(b.storage_path).data.publicUrl;
+        async function loadBooks() { if (window.syncCloudBooks) window.cloudBooks = await window.syncCloudBooks(); }
+        async function loadTerms() { if (window.syncCloudTerms) window.cloudTerms = await window.syncCloudTerms(); }
+
+        function openCloudBook(id, page) {
+            const b = window.cloudBooks.find(x => x.id === id);
+            if (!b) return alert('This book is no longer available.');
+            return openPdf({ key: 'book-' + id, title: b.title, url: bookUrl(b), download: 'IFeelSoCriminologistRightNow_' + msSafeName(b.title) + '.pdf' }, page);
+        }
+
+        // Library terms = built-in glossary + terms added by admins
+        function allTerms() {
+            return GLOSSARY.concat(window.cloudTerms.map(t => ({ a: t.area, t: t.term, d: t.meaning, s: t.in_past_tests ? 1 : 0, id: t.id })));
+        }
+
+        // ---- Reviewer Books sidebar: built-in book + uploaded books for each area ----
+        function renderBookList() {
+            const el = document.getElementById('bookList'); if (!el) return;
+            const admin = msAdmin(), areas = libArea === 'ALL' ? BOOK_ORDER : [libArea];
+            const builtin = a => `
+                <button type="button" onclick="openBook('${a}')" class="w-full text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl p-3 transition group flex items-center gap-3">
+                    <span class="w-11 h-11 shrink-0 rounded-lg bg-crimson-950 border border-crimson-900 text-crimson-400 font-bold text-[11px] flex items-center justify-center">${a}</span>
+                    <span class="min-w-0"><span class="block text-sm font-semibold text-white leading-tight">${BOOK_NAMES[a]}</span><span class="block text-[11px] text-gray-500 mt-0.5">${BOOK_PAGES[a]} pages · Read or download</span></span>
+                    <i class="fa-solid fa-up-right-and-down-left-from-center text-gray-600 group-hover:text-crimson-500 text-xs ml-auto"></i>
+                </button>`;
+            const uploaded = b => `
+                <div class="flex items-stretch gap-1.5">
+                    <button type="button" onclick="openCloudBook('${b.id}')" class="flex-1 min-w-0 text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl p-3 transition group flex items-center gap-3">
+                        <span class="w-11 h-11 shrink-0 rounded-lg bg-darkbg border border-crimson-900 text-crimson-400 font-bold text-[11px] flex items-center justify-center">${b.area}</span>
+                        <span class="min-w-0"><span class="block text-sm font-semibold text-white leading-tight truncate">${escHtml(b.title)}</span><span class="block text-[11px] text-gray-500 mt-0.5">${b.page_count ? b.page_count + ' pages · ' : ''}Read or download</span></span>
+                        <i class="fa-solid fa-up-right-and-down-left-from-center text-gray-600 group-hover:text-crimson-500 text-xs ml-auto"></i>
+                    </button>
+                    ${admin ? `<div class="flex flex-col gap-1">${msBtn('book-edit', b.id, 'fa-pen', 'Rename / move')}${msBtn('book-del', b.id, 'fa-trash', 'Delete')}</div>` : ''}
+                </div>`;
+            el.innerHTML = (admin ? `<button type="button" onclick="openAdminPanelModal('books')" class="w-full text-xs bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Upload a book</button>` : '') +
+                areas.map(a => builtin(a) + window.cloudBooks.filter(b => b.area === a).map(uploaded).join('')).join('');
+        }
+
+        // ---- Admin panel tabs ----
+        function apTab(name) {
+            document.querySelectorAll('.ap-sec').forEach(s => s.classList.toggle('hidden', s.id !== 'ap-' + name));
+            document.querySelectorAll('.ap-tab').forEach(b => {
+                const on = b.dataset.ap === name;
+                b.className = `ap-tab text-xs px-3.5 py-2 rounded-xl border whitespace-nowrap flex items-center gap-1.5 transition ${on ? 'bg-crimson-600 border-crimson-600 text-white' : 'bg-darkbg border-cardborder text-gray-400 hover:text-white hover:border-crimson-700'}`;
+            });
+            if (name === 'books') { bkRenderList(); renderAdminDocsList(); }
+            if (name === 'terms') trRenderList();
+            if (name === 'papers') renderAdminPapersList();
+            if (name === 'admins') renderAdminsSection();
+        }
+
+        // ---- Book uploader: PDF → storage + readable in reader + searchable text (with page numbers) ----
+        let bkQueue = [], bkBusy = false;
+        function bkAdd(files) {
+            for (const file of files) {
+                const ext = msExt(file.name);
+                if (ext !== 'pdf' && ext !== 'txt') { msToast(file.name + ': only PDF or TXT files.', true); continue; }
+                const big = file.size > MS_MAX_MB * 1048576;
+                bkQueue.push({ file, ext, title: file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim(), state: big ? 'err' : 'ready', p: 0, msg: big ? `Over ${MS_MAX_MB} MB — split the PDF first` : '' });
+            }
+            bkDraw();
+        }
+        function bkDraw() {
+            const box = document.getElementById('bkQueue'), go = document.getElementById('bkGo'); if (!box) return;
+            box.innerHTML = bkQueue.map((f, i) => `<div class="bg-cardbg border border-cardborder rounded-xl p-2.5">
+                <div class="flex items-center gap-2"><i class="fa-solid ${f.ext === 'pdf' ? 'fa-file-pdf text-red-400' : 'fa-file-lines text-amber-400'} w-5 text-center"></i>
+                    <input data-bk="${i}" value="${msAttr(f.title)}" ${bkBusy || f.state === 'done' ? 'disabled' : ''} class="flex-1 min-w-0 bg-darkbg border border-cardborder rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-crimson-600" aria-label="Book title">
+                    ${!bkBusy && f.state !== 'done' ? `<button type="button" data-bkrm="${i}" class="text-gray-500 hover:text-crimson-400 px-1.5" title="Remove"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>
+                <div class="flex justify-between gap-2 text-[10px] mt-1.5 ${f.state === 'err' ? 'text-crimson-400' : f.state === 'done' ? 'text-emerald-400' : 'text-gray-500'}"><span class="truncate">${escHtml(f.file.name)} · ${msSize(f.file.size)}</span><span class="shrink-0 text-right">${f.state === 'up' ? escHtml(f.stage || '') + ' ' + Math.round(f.p * 100) + '%' : escHtml(f.msg || '')}</span></div>
+                ${f.state === 'up' ? `<div class="h-1.5 bg-darkbg rounded-full mt-1.5 overflow-hidden"><div class="h-full bg-crimson-600 transition-all" style="width:${f.p * 100}%"></div></div>` : ''}</div>`).join('');
+            const pending = bkQueue.filter(f => f.state === 'ready').length;
+            go.disabled = bkBusy || !pending;
+            go.innerHTML = bkBusy ? '<i class="fa-solid fa-spinner animate-spin"></i> Uploading… keep this open' : `<i class="fa-solid fa-upload"></i> Upload${pending ? ' ' + pending + ' file' + (pending > 1 ? 's' : '') : ''} to ${AREA_NAMES[document.getElementById('bkArea').value] || ''}`;
+        }
+        async function bkExtractPages(file, onPage) {
+            const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+            const pages = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const c = await (await pdf.getPage(i)).getTextContent();
+                pages.push(c.items.map(x => x.str).join(' ').replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim());
+                if (i % 5 === 0 || i === pdf.numPages) onPage(i, pdf.numPages);
+            }
+            try { pdf.destroy(); } catch (e) {}
+            return pages;
+        }
+        // Saves text in parts of ~150k characters. For books every line is one page, so search answers know their page.
+        async function bkSaveText({ bookId, area, title, source, pages, text }) {
+            const PART = 150000, parts = [];
+            if (pages) {
+                let start = 0, len = 0;
+                pages.forEach((p, i) => { if (len && len + p.length > PART) { parts.push({ from: start, to: i }); start = i; len = 0; } len += p.length + 1; });
+                parts.push({ from: start, to: pages.length });
+                if (!pages.some(p => p.trim())) return 0;
+            } else {
+                const lines = text.split('\n').map(cleanText).filter(Boolean); let cur = [], len = 0;
+                lines.forEach(l => { if (len + l.length > PART && cur.length) { parts.push(cur); cur = []; len = 0; } cur.push(l); len += l.length + 1; });
+                if (cur.length) parts.push(cur);
+                if (!parts.length) return 0;
+            }
+            const stamp = Date.now();
+            for (let n = 0; n < parts.length; n++) {
+                const pt = parts[n];
+                const doc = pages
+                    ? { id: `book-${bookId}-${n}`, pillar: area, title, source, book_id: bookId, page_from: pt.from + 1, content: pages.slice(pt.from, pt.to).join('\n') }
+                    : { id: `doc-${stamp}-${n}`, pillar: area, title: parts.length > 1 ? `${title} (part ${n + 1}/${parts.length})` : title, source, content: pt.join('\n') };
+                if (!(await window.saveDocToCloud(doc))) throw new Error(window.lastCloudError || 'Could not save the text');
+            }
+            return parts.length;
+        }
+        async function bkUploadAll() {
+            const area = document.getElementById('bkArea').value;
+            bkBusy = true; bkDraw();
+            let sort = window.cloudBooks.filter(b => b.area === area).reduce((m, b) => Math.max(m, b.sort), -1) + 1, ok = 0;
+            for (const f of bkQueue) {
+                if (f.state !== 'ready') continue;
+                f.state = 'up'; f.p = 0; const title = f.title.trim() || f.file.name;
+                const redraw = () => bkDraw();
+                try {
+                    if (f.ext === 'txt') {
+                        f.stage = 'Saving text'; redraw();
+                        const n = await bkSaveText({ area, title, source: f.file.name, text: await f.file.text() });
+                        if (!n) throw new Error('No text found in this file');
+                        f.msg = '✓ Saved — searchable';
+                    } else {
+                        const id = (crypto.randomUUID ? crypto.randomUUID() : 'b' + Date.now() + Math.random().toString(16).slice(2));
+                        const path = `books/${area}/${Date.now()}-${msSafeName(f.file.name)}`;
+                        f.stage = 'Uploading'; redraw();
+                        let last = 0;
+                        await msUploadXHR(path, f.file, p => { f.p = p * 0.6; if (Date.now() - last > 150) { last = Date.now(); redraw(); } });
+                        f.stage = 'Reading pages'; redraw();
+                        let pages = [];
+                        try { pages = await bkExtractPages(f.file, (i, n) => { f.p = 0.6 + 0.3 * i / n; f.stage = `Reading page ${i}/${n}`; redraw(); }); } catch (e) { console.warn(e); }
+                        f.stage = 'Saving'; f.p = 0.92; redraw();
+                        const { error } = await sb.from('books').insert({ id, area, title, storage_path: path, size_bytes: f.file.size, page_count: pages.length, sort: sort++ });
+                        if (error) { await sb.storage.from(MS_BUCKET).remove([path]); throw error; }
+                        const n = await bkSaveText({ bookId: id, area, title, source: f.file.name, pages });
+                        f.msg = n ? `✓ Saved — ${pages.length} pages, readable & searchable` : '✓ Saved — readable (no text inside: scanned PDF, so not searchable)';
+                    }
+                    f.state = 'done'; f.p = 1; ok++;
+                } catch (e) { console.error(e); f.state = 'err'; f.msg = msFriendly(e); }
+                redraw();
+            }
+            bkBusy = false;
+            if (ok) {
+                await Promise.all([loadBooks(), window.syncCloudDocs()]);
+                renderBookList(); bkRenderList();
+                msToast(`${ok} file${ok > 1 ? 's' : ''} uploaded.`);
+                bkQueue = bkQueue.filter(f => f.state !== 'done');
+            }
+            bkDraw();
+        }
+        function bkRenderList() {
+            const el = document.getElementById('bkList'); if (!el) return;
+            const books = window.cloudBooks;
+            document.getElementById('bkCount').textContent = books.length ? books.length + ' book' + (books.length > 1 ? 's' : '') : '';
+            el.innerHTML = books.length ? BOOK_ORDER.map(a => books.filter(b => b.area === a).map(b => `
+                <div class="flex items-center gap-2 bg-cardbg p-2 rounded-xl border border-cardborder text-xs">
+                    <span class="text-crimson-500 font-bold font-mono shrink-0">[${b.area}]</span>
+                    <button type="button" onclick="openCloudBook('${b.id}')" class="flex-1 min-w-0 text-left truncate text-white hover:underline">${escHtml(b.title)}</button>
+                    <span class="text-gray-500 shrink-0">${b.page_count ? b.page_count + ' p · ' : ''}${msSize(b.size_bytes)}</span>
+                    ${msBtn('book-edit', b.id, 'fa-pen', 'Rename / move')}${msBtn('book-del', b.id, 'fa-trash', 'Delete')}
+                </div>`).join('')).join('') : '<p class="text-xs text-gray-500">No books uploaded yet. Choose an area on the left and add PDFs.</p>';
+        }
+        async function bookEdit(id) {
+            const b = window.cloudBooks.find(x => x.id === id); if (!b) return;
+            const v = await msForm({ title: 'Rename / move book', icon: 'fa-book', fields: [
+                { name: 'title', label: 'Title', value: b.title, required: true },
+                { name: 'area', label: 'Subject area', type: 'select', value: b.area, options: LIB_AREAS }] });
+            if (!v) return;
+            await msRun(async () => {
+                cloudMust(await sb.from('books').update({ title: v.title, area: v.area }).eq('id', id));
+                cloudMust(await sb.from('documents').update({ title: v.title, pillar: v.area }).eq('book_id', id));
+                await Promise.all([loadBooks(), window.syncCloudDocs()]);
+                renderBookList(); bkRenderList();
+            }, 'Saved.');
+        }
+        async function bookDel(id) {
+            const b = window.cloudBooks.find(x => x.id === id); if (!b) return;
+            if (!confirm(`Delete “${b.title}”?\n\nThe PDF and its searchable text will be removed. This can't be undone.`)) return;
+            await msRun(async () => {
+                cloudMust(await sb.storage.from(MS_BUCKET).remove([b.storage_path]));
+                cloudMust(await sb.from('books').delete().eq('id', id));       // its searchable text is removed with it
+                delete pdfCache['book-' + id];
+                await Promise.all([loadBooks(), window.syncCloudDocs()]);
+                renderBookList(); bkRenderList();
+            }, 'Deleted.');
+        }
+
+        // ---- Library terms ----
+        function trSplit(line) {
+            const m = line.match(/^\s*(?:\d+[.)]\s*)?(.+?)\s*(?:\s[-–—]\s|:\s|\t)\s*(.+)$/);
+            return m ? { term: m[1].trim(), meaning: m[2].trim() } : null;
+        }
+        async function trInsert(rows) {
+            cloudMust(await sb.from('terms').insert(rows));
+            await loadTerms(); renderLibrary(); trRenderList();
+        }
+        async function trAddOne(e) {
+            e.preventDefault();
+            const term = document.getElementById('trTerm').value.trim(), meaning = document.getElementById('trMeaning').value.trim();
+            if (!term || !meaning) return;
+            const ok = await msRun(() => trInsert([{ area: document.getElementById('trArea').value, term, meaning, in_past_tests: document.getElementById('trPast').checked }]), `“${term}” added to the Library.`);
+            if (ok) { document.getElementById('trTerm').value = ''; document.getElementById('trMeaning').value = ''; document.getElementById('trPast').checked = false; document.getElementById('trTerm').focus(); }
+        }
+        async function trAddBulk() {
+            const area = document.getElementById('trArea').value, lines = document.getElementById('trBulk').value.split('\n').filter(l => l.trim());
+            const rows = [], bad = [];
+            lines.forEach(l => { const r = trSplit(l); r ? rows.push({ area, ...r, in_past_tests: false }) : bad.push(l); });
+            if (!rows.length) return msToast('Write each line as “Term - meaning” or “Term: meaning”.', true);
+            const ok = await msRun(() => trInsert(rows), `${rows.length} term${rows.length > 1 ? 's' : ''} added${bad.length ? ` (${bad.length} line${bad.length > 1 ? 's' : ''} skipped — no “-” or “:”)` : ''}.`);
+            if (ok) document.getElementById('trBulk').value = bad.join('\n');
+        }
+        function trRenderList() {
+            const el = document.getElementById('trList'); if (!el) return;
+            const q = (document.getElementById('trFilter').value || '').toLowerCase();
+            const list = window.cloudTerms.filter(t => !q || (t.term + ' ' + t.meaning).toLowerCase().includes(q));
+            document.getElementById('trCount').textContent = window.cloudTerms.length ? window.cloudTerms.length + ' added' : '';
+            el.innerHTML = list.map(t => `
+                <div class="flex items-start gap-2 bg-cardbg p-2.5 rounded-xl border border-cardborder text-xs">
+                    <span class="text-crimson-500 font-bold font-mono shrink-0">[${t.area}]</span>
+                    <span class="flex-1 min-w-0"><b class="text-white">${escHtml(t.term)}</b> <span class="text-gray-400">— ${escHtml(t.meaning)}</span></span>
+                    ${msBtn('term-edit', t.id, 'fa-pen', 'Edit')}${msBtn('term-del', t.id, 'fa-trash', 'Delete')}
+                </div>`).join('') || '<p class="text-xs text-gray-500">No added terms yet.</p>';
+        }
+        async function termEdit(id) {
+            const t = window.cloudTerms.find(x => x.id === id); if (!t) return;
+            const v = await msForm({ title: 'Edit term', icon: 'fa-spell-check', fields: [
+                { name: 'term', label: 'Term', value: t.term, required: true },
+                { name: 'meaning', label: 'Meaning', type: 'textarea', rows: 3, value: t.meaning, required: true },
+                { name: 'area', label: 'Subject area', type: 'select', value: t.area, options: LIB_AREAS },
+                { name: 'in_past_tests', label: 'Came out in past tests?', type: 'select', value: t.in_past_tests ? '1' : '', options: [['', 'No'], ['1', 'Yes']] }] });
+            if (!v) return;
+            await msRun(async () => { cloudMust(await sb.from('terms').update({ ...v, in_past_tests: v.in_past_tests === '1' }).eq('id', id)); await loadTerms(); renderLibrary(); trRenderList(); }, 'Saved.');
+        }
+        async function termDel(id) {
+            const t = window.cloudTerms.find(x => x.id === id); if (!t || !confirm(`Delete the term “${t.term}”?`)) return;
+            await msRun(async () => { cloudMust(await sb.from('terms').delete().eq('id', id)); await loadTerms(); renderLibrary(); trRenderList(); }, 'Deleted.');
+        }
+
+        // wire up the uploader once the page exists
+        window.addEventListener('DOMContentLoaded', () => {
+            const drop = document.getElementById('bkDrop'), input = document.getElementById('bkInput');
+            if (!drop) return;
+            input.addEventListener('change', () => { bkAdd(input.files); input.value = ''; });
+            ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('border-crimson-600'); }));
+            ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('border-crimson-600'); }));
+            drop.addEventListener('drop', e => bkAdd(e.dataTransfer.files));
+            document.getElementById('bkQueue').addEventListener('input', e => { const i = e.target.dataset.bk; if (i != null) bkQueue[i].title = e.target.value; });
+            document.getElementById('bkQueue').addEventListener('click', e => { const b = e.target.closest('[data-bkrm]'); if (b) { bkQueue.splice(+b.dataset.bkrm, 1); bkDraw(); } });
+            document.getElementById('bkArea').addEventListener('change', bkDraw);
+        });
 
         // ---- Back to Home: closes anything open and returns to the search page ----
         function goHome() {
@@ -2281,6 +2570,10 @@
             const subj = MS.subjects.find(s => s.id === id), top = MS.topics.find(t => t.id === id), mat = MS.materials.find(m => m.id === id);
             switch (act) {
                 case 'move': return msMove(type, id, dir);
+                case 'book-edit': return bookEdit(id);
+                case 'book-del': return bookDel(id);
+                case 'term-edit': return termEdit(id);
+                case 'term-del': return termDel(id);
                 case 'program-create': {
                     const v = await msForm({ title: 'Set up Masteral', icon: 'fa-user-graduate', fields: [{ name: 'title', label: 'Title', value: 'Masteral', required: true }, { name: 'subtitle', label: 'Small label', value: 'MSCJ · Graduate Studies' }, { name: 'description', label: 'Description', type: 'textarea', rows: 2, value: 'Graduate-level reports, lecture videos and readings.' }] });
                     if (v) await msRun(async () => { cloudMust(await sb.from('programs').insert({ ...v, slug: 'masteral', sort: 1 })); await msReload(); }, 'Masteral section created.');
@@ -2521,9 +2814,10 @@
             await window.refreshAdmin();
         }
 
-        function openAdminPanelModal() {
+        function openAdminPanelModal(tab) {
             if (!(window.cloud && window.cloud.role)) return openAdminAuthModal();
             document.getElementById('adminPanelModal').classList.remove('hidden');
+            apTab(typeof tab === 'string' ? tab : 'books');
             renderAdminDocsList();
             renderAdminPapersList();
             renderAdminsSection();
@@ -2565,79 +2859,10 @@
             renderAdminsSection();
         }
 
-        async function handleDocumentUpload(e) {
-            e.preventDefault();
-            const pillar = document.getElementById('uploadPillar').value;
-            const title = document.getElementById('uploadTitle').value.trim();
-            const fileInput = document.getElementById('uploadFile');
-            const statusEl = document.getElementById('uploadStatus');
-
-            if (!fileInput.files || fileInput.files.length === 0) return;
-            const file = fileInput.files[0];
-
-            statusEl.innerText = "Parsing document...";
-            statusEl.classList.remove('hidden');
-
-            let extractedText = "";
-
-            try {
-                if (file.name.endsWith('.pdf')) {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    for (let i = 1; i <= pdf.numPages; i++) {
-                        const page = await pdf.getPage(i);
-                        const content = await page.getTextContent();
-                        const pageText = content.items.map(item => item.str).join(' ');
-                        extractedText += pageText + " ";
-                    }
-                } else {
-                    extractedText = await file.text();
-                }
-
-                if (!extractedText.trim()) throw new Error("No text extracted");
-
-                const fullText = extractedText.split('\n').map(cleanText).filter(Boolean).join('\n');
-                const PART = 150000;
-                const partsList = [];
-                for (let pos = 0; pos < fullText.length;) {
-                    let end = Math.min(pos + PART, fullText.length);
-                    if (end < fullText.length) {
-                        const nl = fullText.lastIndexOf('\n', end), dot = fullText.lastIndexOf('. ', end);
-                        const cut = Math.max(nl, dot + 1);
-                        if (cut > pos + PART * 0.5) end = cut;
-                    }
-                    partsList.push(fullText.slice(pos, end).trim());
-                    pos = end;
-                }
-                const total = partsList.length;
-                const stamp = Date.now();
-                for (let n = 0; n < total; n++) {
-                    const newDoc = {
-                        id: 'doc-' + stamp + '-' + n,
-                        pillar: pillar,
-                        title: total > 1 ? `${title} (part ${n + 1}/${total})` : title,
-                        content: partsList[n],
-                        source: file.name
-                    };
-                    window.documents.unshift(newDoc);
-                    statusEl.innerText = `Saving to cloud... ${n + 1}/${total}`;
-                    if (window.sb && !(await window.saveDocToCloud(newDoc))) throw new Error('cloud: ' + (window.lastCloudError || 'save failed'));
-                }
-                saveDocumentsToStorage();
-
-                renderAdminDocsList();
-                statusEl.innerText = "Book saved! The whole text is now searchable.";
-                document.getElementById('uploadTitle').value = '';
-                fileInput.value = '';
-
-            } catch (err) {
-                statusEl.innerText = String(err.message || '').startsWith('cloud: ') ? "Couldn't save to the database: " + err.message.slice(7) : "Error parsing file. Use valid PDF/TXT.";
-            }
-        }
-
         function renderAdminDocsList() {
             const list = document.getElementById('adminDocsList');
-            list.innerHTML = window.documents.map(d => `
+            if (!list) return;
+            list.innerHTML = window.documents.filter(d => !d.book_id).map(d => `
                 <div class="flex items-center justify-between bg-cardbg p-2 sm:p-2.5 rounded-xl border border-cardborder text-xs">
                     <div class="truncate max-w-[200px] sm:max-w-xs">
                         <span class="text-crimson-500 font-bold font-mono">[${d.pillar}]</span>
@@ -2645,7 +2870,7 @@
                     </div>
                     <button onclick="deleteDoc('${d.id}')" class="text-gray-500 hover:text-crimson-500 p-1"><i class="fa-solid fa-trash"></i></button>
                 </div>
-            `).join('');
+            `).join('') || '<p class="text-xs text-gray-500">No notes yet.</p>';
         }
 
         async function deleteDoc(id) {
