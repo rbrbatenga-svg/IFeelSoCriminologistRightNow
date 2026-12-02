@@ -49,6 +49,8 @@
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             touch-action: manipulation;
         }
+        /* Reviewer Books sidebar: on wide screens it stays in view and scrolls by itself, so every book is reachable */
+        @media (min-width: 1024px) { #libBooks { overflow-y: auto; } }
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -367,12 +369,12 @@
             <div id="libList" class="space-y-6"></div>
             </div>
 
-            <aside class="order-1 lg:order-2 lg:sticky lg:top-20 bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
+            <aside id="libBooks" class="order-1 lg:order-2 lg:sticky lg:top-20 bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
                 <div>
                     <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-book text-crimson-500"></i> Reviewer Books</h3>
                     <p class="text-[11px] text-gray-500 mt-1">Tap a subject to read the full book. You can also download it.</p>
                 </div>
-                <div id="bookList" class="space-y-2"></div>
+                <div id="bookList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
             </aside>
             </div>
         </div>
@@ -578,6 +580,13 @@
         const cloud = window.cloud = { user: null, role: null, live: false };
         const userId = "user_" + Math.random().toString(36).substring(2, 9);
         const must = r => { if (r.error) throw r.error; return r.data; };
+        // PDFs often contain invisible null characters or broken symbols; the database refuses them
+        // ("unsupported Unicode escape sequence"), so they are removed before saving.
+        const dbText = s => String(s ?? '')
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFE\uFFFF]/g, ' ')
+            .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+        const dbClean = v => typeof v === 'string' ? dbText(v) : Array.isArray(v) ? v.map(dbClean) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dbClean(x)])) : v;
+        window.dbText = dbText; window.dbClean = dbClean;
         window.cloudMust = must;
 
         function setStatus(text, cls) {
@@ -698,7 +707,7 @@
         };
         window.saveDocToCloud = async function (newDoc) {
             if (!sb) return false;
-            try { must(await sb.from('documents').insert({ id: newDoc.id, pillar: newDoc.pillar, title: newDoc.title, content: newDoc.content, source: newDoc.source || '', book_id: newDoc.book_id || null, page_from: newDoc.page_from || null })); return true; }
+            try { must(await sb.from('documents').insert(dbClean({ id: newDoc.id, pillar: newDoc.pillar, title: newDoc.title, content: newDoc.content, source: newDoc.source || '', book_id: newDoc.book_id || null, page_from: newDoc.page_from || null }))); return true; }
             catch (err) { window.lastCloudError = err.message; return false; }
         };
         window.deleteDocFromCloud = async function (id) {
@@ -730,7 +739,7 @@
         };
         window.savePaperToCloud = async function (paper) {
             if (!sb) return false;
-            try { must(await sb.from('papers').insert({ id: paper.id, pillar: paper.pillar, title: paper.title, source: paper.source || '', questions: paper.questions })); return true; }
+            try { must(await sb.from('papers').insert(dbClean({ id: paper.id, pillar: paper.pillar, title: paper.title, source: paper.source || '', questions: paper.questions }))); return true; }
             catch (err) { window.lastCloudError = err.message; return false; }
         };
         window.deletePaperFromCloud = async function (id) {
@@ -1975,23 +1984,34 @@
             const el = document.getElementById('bookList'); if (!el) return;
             const admin = msAdmin(), areas = libArea === 'ALL' ? BOOK_ORDER : [libArea];
             const builtin = a => `
-                <button type="button" onclick="openBook('${a}')" class="w-full text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl p-3 transition group flex items-center gap-3">
-                    <span class="w-11 h-11 shrink-0 rounded-lg bg-crimson-950 border border-crimson-900 text-crimson-400 font-bold text-[11px] flex items-center justify-center">${a}</span>
+                <button type="button" onclick="openBook('${a}')" class="w-full text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl px-3 py-2.5 transition group flex items-center gap-3">
+                    <span class="w-9 h-9 shrink-0 rounded-lg bg-crimson-950 border border-crimson-900 text-crimson-400 font-bold text-[10px] flex items-center justify-center">${a}</span>
                     <span class="min-w-0"><span class="block text-sm font-semibold text-white leading-tight">${BOOK_NAMES[a]}</span><span class="block text-[11px] text-gray-500 mt-0.5">${BOOK_PAGES[a]} pages · Read or download</span></span>
                     <i class="fa-solid fa-up-right-and-down-left-from-center text-gray-600 group-hover:text-crimson-500 text-xs ml-auto"></i>
                 </button>`;
             const uploaded = b => `
                 <div class="flex items-stretch gap-1.5">
-                    <button type="button" onclick="openCloudBook('${b.id}')" class="flex-1 min-w-0 text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl p-3 transition group flex items-center gap-3">
-                        <span class="w-11 h-11 shrink-0 rounded-lg bg-darkbg border border-crimson-900 text-crimson-400 font-bold text-[11px] flex items-center justify-center">${b.area}</span>
+                    <button type="button" onclick="openCloudBook('${b.id}')" class="flex-1 min-w-0 text-left bg-darkbg border border-cardborder hover:border-crimson-600 rounded-xl px-3 py-2.5 transition group flex items-center gap-3">
+                        <span class="w-9 h-9 shrink-0 rounded-lg bg-darkbg border border-crimson-900 text-crimson-400 font-bold text-[10px] flex items-center justify-center">${b.area}</span>
                         <span class="min-w-0"><span class="block text-sm font-semibold text-white leading-tight truncate">${escHtml(b.title)}</span><span class="block text-[11px] text-gray-500 mt-0.5">${b.page_count ? b.page_count + ' pages · ' : ''}Read or download</span></span>
                         <i class="fa-solid fa-up-right-and-down-left-from-center text-gray-600 group-hover:text-crimson-500 text-xs ml-auto"></i>
                     </button>
                     ${admin ? `<div class="flex flex-col gap-1">${msBtn('book-edit', b.id, 'fa-pen', 'Rename / move')}${msBtn('book-del', b.id, 'fa-trash', 'Delete')}</div>` : ''}
                 </div>`;
-            el.innerHTML = (admin ? `<button type="button" onclick="openAdminPanelModal('books')" class="w-full text-xs bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Upload a book</button>` : '') +
+            el.innerHTML = (admin ? `<button type="button" onclick="openAdminPanelModal('books')" class="w-full sm:col-span-2 lg:col-span-1 text-xs bg-crimson-600 hover:bg-crimson-700 text-white font-medium py-2.5 rounded-xl flex items-center justify-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Upload a book</button>` : '') +
                 areas.map(a => builtin(a) + window.cloudBooks.filter(b => b.area === a).map(uploaded).join('')).join('');
+            fitLibBooks();
         }
+
+        // Wide screens: the sidebar never runs past the bottom of the screen (it scrolls inside instead)
+        function fitLibBooks() {
+            const el = document.getElementById('libBooks'); if (!el) return;
+            if (window.innerWidth < 1024 || el.offsetParent === null) { el.style.maxHeight = ''; return; }
+            const top = Math.max(el.getBoundingClientRect().top, 80);
+            el.style.maxHeight = Math.max(260, window.innerHeight - top - 16) + 'px';
+        }
+        window.addEventListener('scroll', fitLibBooks, { passive: true });
+        window.addEventListener('resize', fitLibBooks);
 
         // ---- Admin panel tabs ----
         function apTab(name) {
@@ -2022,6 +2042,7 @@
             box.innerHTML = bkQueue.map((f, i) => `<div class="bg-cardbg border border-cardborder rounded-xl p-2.5">
                 <div class="flex items-center gap-2"><i class="fa-solid ${f.ext === 'pdf' ? 'fa-file-pdf text-red-400' : 'fa-file-lines text-amber-400'} w-5 text-center"></i>
                     <input data-bk="${i}" value="${msAttr(f.title)}" ${bkBusy || f.state === 'done' ? 'disabled' : ''} class="flex-1 min-w-0 bg-darkbg border border-cardborder rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-crimson-600" aria-label="Book title">
+                    ${!bkBusy && f.state === 'err' && f.file.size <= MS_MAX_MB * 1048576 ? `<button type="button" data-bkretry="${i}" class="text-gray-400 hover:text-white px-1.5" title="Try again"><i class="fa-solid fa-rotate-right"></i></button>` : ''}
                     ${!bkBusy && f.state !== 'done' ? `<button type="button" data-bkrm="${i}" class="text-gray-500 hover:text-crimson-400 px-1.5" title="Remove"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>
                 <div class="flex justify-between gap-2 text-[10px] mt-1.5 ${f.state === 'err' ? 'text-crimson-400' : f.state === 'done' ? 'text-emerald-400' : 'text-gray-500'}"><span class="truncate">${escHtml(f.file.name)} · ${msSize(f.file.size)}</span><span class="shrink-0 text-right">${f.state === 'up' ? escHtml(f.stage || '') + ' ' + Math.round(f.p * 100) + '%' : escHtml(f.msg || '')}</span></div>
                 ${f.state === 'up' ? `<div class="h-1.5 bg-darkbg rounded-full mt-1.5 overflow-hidden"><div class="h-full bg-crimson-600 transition-all" style="width:${f.p * 100}%"></div></div>` : ''}</div>`).join('');
@@ -2034,7 +2055,7 @@
             const pages = [];
             for (let i = 1; i <= pdf.numPages; i++) {
                 const c = await (await pdf.getPage(i)).getTextContent();
-                pages.push(c.items.map(x => x.str).join(' ').replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim());
+                pages.push(dbText(c.items.map(x => x.str).join(' ')).replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim());
                 if (i % 5 === 0 || i === pdf.numPages) onPage(i, pdf.numPages);
             }
             try { pdf.destroy(); } catch (e) {}
@@ -2064,6 +2085,7 @@
             }
             return parts.length;
         }
+        const bkError = e => /unsupported Unicode escape|invalid byte sequence|\\u0000/i.test(String(e && e.message)) ? 'This PDF has unreadable characters in its text. Try again; if it repeats, re-save the PDF (Print → Save as PDF) and upload that copy.' : msFriendly(e);
         async function bkUploadAll() {
             const area = document.getElementById('bkArea').value;
             bkBusy = true; bkDraw();
@@ -2075,7 +2097,7 @@
                 try {
                     if (f.ext === 'txt') {
                         f.stage = 'Saving text'; redraw();
-                        const n = await bkSaveText({ area, title, source: f.file.name, text: await f.file.text() });
+                        const n = await bkSaveText({ area, title, source: f.file.name, text: dbText(await f.file.text()) });
                         if (!n) throw new Error('No text found in this file');
                         f.msg = '✓ Saved — searchable';
                     } else {
@@ -2088,13 +2110,19 @@
                         let pages = [];
                         try { pages = await bkExtractPages(f.file, (i, n) => { f.p = 0.6 + 0.3 * i / n; f.stage = `Reading page ${i}/${n}`; redraw(); }); } catch (e) { console.warn(e); }
                         f.stage = 'Saving'; f.p = 0.92; redraw();
-                        const { error } = await sb.from('books').insert({ id, area, title, storage_path: path, size_bytes: f.file.size, page_count: pages.length, sort: sort++ });
+                        const { error } = await sb.from('books').insert(dbClean({ id, area, title, storage_path: path, size_bytes: f.file.size, page_count: pages.length, sort: sort++ }));
                         if (error) { await sb.storage.from(MS_BUCKET).remove([path]); throw error; }
-                        const n = await bkSaveText({ bookId: id, area, title, source: f.file.name, pages });
+                        let n;
+                        try { n = await bkSaveText({ bookId: id, area, title, source: f.file.name, pages }); }
+                        catch (e) {   // undo: remove the book (its text goes with it) and the PDF
+                            await sb.from('books').delete().eq('id', id);
+                            await sb.storage.from(MS_BUCKET).remove([path]);
+                            throw e;
+                        }
                         f.msg = n ? `✓ Saved — ${pages.length} pages, readable & searchable` : '✓ Saved — readable (no text inside: scanned PDF, so not searchable)';
                     }
                     f.state = 'done'; f.p = 1; ok++;
-                } catch (e) { console.error(e); f.state = 'err'; f.msg = msFriendly(e); }
+                } catch (e) { console.error(e); f.state = 'err'; f.msg = bkError(e); }
                 redraw();
             }
             bkBusy = false;
@@ -2203,7 +2231,10 @@
             ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('border-crimson-600'); }));
             drop.addEventListener('drop', e => bkAdd(e.dataTransfer.files));
             document.getElementById('bkQueue').addEventListener('input', e => { const i = e.target.dataset.bk; if (i != null) bkQueue[i].title = e.target.value; });
-            document.getElementById('bkQueue').addEventListener('click', e => { const b = e.target.closest('[data-bkrm]'); if (b) { bkQueue.splice(+b.dataset.bkrm, 1); bkDraw(); } });
+            document.getElementById('bkQueue').addEventListener('click', e => {
+                const b = e.target.closest('[data-bkrm]'); if (b) { bkQueue.splice(+b.dataset.bkrm, 1); bkDraw(); return; }
+                const r = e.target.closest('[data-bkretry]'); if (r) { const f = bkQueue[+r.dataset.bkretry]; f.state = 'ready'; f.msg = ''; f.p = 0; bkDraw(); }
+            });
             document.getElementById('bkArea').addEventListener('change', bkDraw);
         });
 
