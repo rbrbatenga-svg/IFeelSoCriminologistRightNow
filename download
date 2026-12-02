@@ -1,0 +1,10 @@
+node_modules/
+.firebase/
+firebase-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+# Never commit lesson files here — upload them through the site's admin panel instead.
+*.pdf
+*.mp4
+*.mov
