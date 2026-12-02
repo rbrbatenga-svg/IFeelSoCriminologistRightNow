@@ -1,0 +1,7 @@
+# Always fetch the newest page + Supabase config after you push an update
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
