@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFeelSoCriminologistRightNow</title>
+<meta name="description" content="Criminology study library — BS Criminology board exam areas and Masteral (MSCJ) lessons, reports, videos and readings.">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23dc2626'/><text x='50' y='68' font-size='54' text-anchor='middle'>⚖️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#08080a; --card:#111116; --card2:#16161d; --border:#22222d; --border2:#2e2e3b;
+  --text:#e5e7eb; --muted:#9ca3af; --dim:#6b7280;
+  --red:#dc2626; --red2:#b91c1c; --redbg:#2a0b0b; --redline:#7f1d1d; --red-txt:#f87171;
+  --ok:#34d399; --warn:#fbbf24;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:var(--red);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--red)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px;width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header.top{position:sticky;top:0;z-index:40;background:rgba(17,17,22,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.top-in{height:64px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:1}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--red);display:grid;place-items:center;font-size:19px;flex-shrink:0;box-shadow:0 6px 18px rgba(220,38,38,.25)}
+.brand-t{min-width:0}
+.brand-name{font-weight:800;letter-spacing:-.02em;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.brand-name em,.hero h1 em{font-style:normal;color:var(--red)}
+.brand-sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.top-search{flex:1;max-width:420px;margin-left:auto;position:relative}
+.top-search input{width:100%;height:40px;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:0 12px 0 36px;outline:none;transition:border .15s}
+.top-search input:focus{border-color:var(--red)}
+.top-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pill-admin{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--red-txt);background:var(--redbg);border:1px solid var(--redline);padding:4px 9px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.pill-admin::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(max-width:760px){.top-search{display:none}.brand-sub{display:none}.pill-admin span{display:none}}
+.m-search{display:none;padding:0 0 12px}
+@media(max-width:760px){.m-search{display:block}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font-weight:600;font-size:14px;transition:all .15s;white-space:nowrap}
+.btn:hover{border-color:var(--border2);background:#1c1c25}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red2)}
+.btn.danger{background:transparent;border-color:var(--redline);color:var(--red-txt)}
+.btn.danger:hover{background:var(--redbg)}
+.btn.ghost{background:transparent}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--muted);display:inline-grid;place-items:center;font-size:13px;transition:all .15s;flex-shrink:0}
+.icon-btn:hover{color:#fff;border-color:var(--border2)}
+.icon-btn.del:hover{color:var(--red-txt);border-color:var(--redline);background:var(--redbg)}
+.admin-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+main{flex:1;padding:28px 0 60px}
+
+/* hero */
+.hero{padding:26px 0 8px;text-align:center}
+.hero h1{font-size:clamp(26px,5vw,44px);font-weight:800;letter-spacing:-.035em;margin:0 0 8px;line-height:1.1}
+.hero p{color:var(--muted);margin:0 auto;max-width:620px}
+.hero .by{font-size:13px;color:var(--dim);margin-top:6px}
+.hero-search{max-width:560px;margin:22px auto 0;position:relative}
+.hero-search input{width:100%;height:52px;border-radius:14px;background:var(--card);border:1px solid var(--border);padding:0 16px 0 46px;font-size:16px;outline:none}
+.hero-search input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+.hero-search i{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--dim)}
+
+.sec{margin-top:36px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-h h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-h h2 i{color:var(--red)}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:border .15s,transform .15s}
+a.card:hover{border-color:var(--redline);transform:translateY(-2px)}
+.card .chip{align-self:flex-start}
+.card h3{margin:10px 0 6px;font-size:18px;letter-spacing:-.015em;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .stats{margin-top:auto;padding-top:16px;display:flex;gap:14px;font-size:12.5px;color:var(--dim)}
+.card .stats i{color:var(--red);margin-right:5px}
+.card .corner{position:absolute;top:12px;right:12px}
+.card.add{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);min-height:150px;background:transparent;font-weight:600;gap:8px}
+.card.add:hover{color:#fff;border-color:var(--red)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:7px;background:var(--redbg);color:var(--red-txt);border:1px solid var(--redline)}
+.chip.grey{background:var(--card2);color:var(--muted);border-color:var(--border)}
+
+/* page header */
+.crumbs{font-size:13px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.crumbs a:hover{color:#fff}
+.crumbs i{font-size:9px}
+.phead{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.phead h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;line-height:1.15}
+.phead p{margin:0;color:var(--muted);max-width:700px}
+.phead .meta{margin-top:10px;font-size:13px;color:var(--dim);display:flex;gap:16px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+
+/* topics */
+.topics{display:flex;flex-direction:column;gap:8px}
+.topic{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border .15s}
+.topic.open{border-color:var(--border2)}
+.topic-top{display:flex;align-items:center;gap:6px;padding-right:10px}
+.topic-head{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 8px 14px 16px;background:none;border:0;text-align:left}
+.num{font-variant-numeric:tabular-nums;font-weight:800;color:var(--red);font-size:14px;min-width:24px}
+.topic-title{flex:1;min-width:0;font-weight:600;font-size:15px}
+.badge{font-size:12px;color:var(--dim);white-space:nowrap}
+.badge.has{color:var(--ok)}
+.chev{color:var(--dim);font-size:12px;transition:transform .2s;margin-left:4px}
+.topic.open .chev{transform:rotate(180deg)}
+.topic-body{display:none;padding:2px 16px 16px 54px}
+.topic.open .topic-body{display:block}
+.topic-desc{color:var(--muted);font-size:14px;margin:0 0 10px}
+.topic .admin-row.inline{margin-top:10px}
+@media(max-width:600px){.topic-body{padding-left:16px}.topic-top .admin-row{display:none}.topic.open .topic-top .admin-row{display:flex}}
+
+/* materials */
+.mats{display:flex;flex-direction:column;gap:6px}
+.mat{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px 6px 4px 4px}
+.mat:hover{border-color:var(--border2)}
+.mat-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:8px}
+.kind{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;font-size:15px;background:var(--card2);border:1px solid var(--border)}
+.kind.pdf{color:#f87171}.kind.video{color:#a78bfa}.kind.image{color:#34d399}.kind.link{color:#60a5fa}.kind.file{color:#fbbf24}
+.mat-t{min-width:0}
+.mat-t b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-t small{color:var(--dim);font-size:12px}
+.empty{color:var(--dim);font-size:14px;padding:6px 0;display:flex;align-items:center;gap:8px}
+.empty-big{text-align:center;padding:56px 20px;border:1px dashed var(--border2);border-radius:var(--radius);color:var(--muted)}
+.empty-big i{font-size:30px;color:var(--border2);display:block;margin-bottom:12px}
+.empty-big b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+
+/* search results */
+.res{display:flex;flex-direction:column;gap:6px}
+.res a,.res button.r{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:11px;text-align:left;width:100%}
+.res a:hover,.res button.r:hover{border-color:var(--redline)}
+.res small{display:block;color:var(--dim);font-size:12px}
+mark{background:rgba(220,38,38,.3);color:#fff;border-radius:3px;padding:0 2px}
+
+footer{border-top:1px solid var(--border);background:var(--card);padding:22px 0;font-size:13px;color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer button{background:none;border:0;color:var(--dim);padding:0;text-decoration:underline;text-underline-offset:3px}
+footer button:hover{color:#fff}
+
+/* modals */
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 20px;overflow-y:auto;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal.wide{max-width:760px}
+.modal h3{margin:0 0 4px;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.modal h3 i{color:var(--red)}
+.modal .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;min-height:42px}
+.field textarea{resize:vertical;min-height:90px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field .hint{font-size:12px;color:var(--dim);margin-top:5px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:14px 0 18px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.tabs button.on{color:#fff;border-color:var(--red)}
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin-bottom:6px}
+.list-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:var(--bg);border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--red);width:0;transition:width .2s}
+.drop{border:1.5px dashed var(--border2);border-radius:12px;padding:22px;text-align:center;color:var(--muted);transition:all .15s;cursor:pointer;display:block}
+.drop:hover,.drop.over{border-color:var(--red);color:#fff;background:rgba(220,38,38,.05)}
+.drop i{font-size:24px;color:var(--red);display:block;margin-bottom:8px}
+.up-row{border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;background:var(--bg)}
+.up-row .top{display:flex;gap:8px;align-items:center}
+.up-row input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;outline:none;font-size:14px}
+.up-row .st{font-size:12px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.up-row .st.err{color:var(--red-txt)}.up-row .st.ok{color:var(--ok)}
+.up-row .bar{margin-top:6px;height:5px}
+
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:60;background:#050507;display:none;flex-direction:column}
+#viewer.on{display:flex}
+.v-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--card);flex-wrap:wrap}
+.v-title{flex:1;min-width:140px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-title small{display:block;font-weight:400;color:var(--dim);font-size:12px}
+.v-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v-tools .pg{font-size:13px;color:var(--muted);min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+#vBody{flex:1;min-height:0;position:relative;display:flex}
+.pdf-scroll{flex:1;overflow:auto;padding:16px 8px}
+.pdf-page{margin:0 auto 14px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.5);position:relative}
+.pdf-page canvas{display:block;width:100%;height:100%}
+.v-frame{flex:1;border:0;width:100%;height:100%;background:#000}
+.v-center{flex:1;display:grid;place-items:center;padding:20px;overflow:auto}
+.v-center video,.v-center img{max-width:100%;max-height:calc(100vh - 120px);border-radius:10px;background:#000}
+.v-msg{text-align:center;color:var(--muted)}
+.v-msg i{font-size:34px;display:block;margin-bottom:12px;color:var(--red)}
+.spin{width:30px;height:30px;border:3px solid var(--border2);border-top-color:var(--red);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* toasts + progress */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+.toast{background:#1c1c25;border:1px solid var(--border2);border-radius:12px;padding:11px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;animation:up .2s}
+.toast.err{border-color:var(--redline)}.toast.err i{color:var(--red-txt)}
+.toast.ok i{color:var(--ok)}
+@keyframes up{from{transform:translateY(10px);opacity:0}}
+#busy{position:fixed;top:0;left:0;height:3px;background:var(--red);z-index:95;width:0;transition:width .3s;box-shadow:0 0 8px var(--red)}
+#busy.on{width:70%;transition:width 8s cubic-bezier(.1,.6,.2,1)}
+.loading{text-align:center;padding:80px 0;color:var(--dim)}
+.setup{max-width:640px;margin:40px auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+@media(max-width:600px){.hide-sm{display:none}}
+.setup code{background:var(--bg);border:1px solid var(--border);padding:2px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-in">
+      <a class="brand" href="#/">
+        <div class="logo">⚖️</div>
+        <div class="brand-t">
+          <span class="brand-name" id="brandName">IFeelSo<em>Criminologist</em>RightNow</span>
+          <span class="brand-sub" id="brandSub">By Rex Belli R. Batenga, RCrim</span>
+        </div>
+      </a>
+      <label class="top-search"><span class="sr">Search</span><i class="fa-solid fa-magnifying-glass"></i><input id="topSearch" type="search" placeholder="Search topics, files, subjects…" autocomplete="off"></label>
+      <div class="top-actions" id="topActions"></div>
+    </div>
+    <label class="m-search top-search" style="max-width:none"><span class="sr">Search</span><i class="fa-solid fa-magnifying-glass"></i><input id="mSearch" type="search" placeholder="Search topics, files, subjects…" autocomplete="off"></label>
+  </div>
+</header>
+
+<main><div class="wrap" id="app"><div class="loading"><div class="spin"></div>Loading library…</div></div></main>
+
+<footer>
+  <div class="wrap">
+    <div id="footLeft"></div>
+    <div id="footRight"></div>
+  </div>
+</footer>
+
+<div id="viewer" role="dialog" aria-modal="true">
+  <div class="v-top">
+    <button class="icon-btn" data-act="viewer-close" title="Close (Esc)"><i class="fa-solid fa-arrow-left"></i></button>
+    <div class="v-title" id="vTitle"></div>
+    <div class="v-tools" id="vTools"></div>
+  </div>
+  <div id="vBody"></div>
+</div>
+
+<div id="modals"></div>
+<div id="toasts"></div>
+<div id="busy"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   IFeelSoCriminologistRightNow — library + admin panel (Supabase)
+   ===================================================================== */
+const CFG = Object.assign({ BUCKET: 'library', MAX_UPLOAD_MB: 50, STORAGE_QUOTA_GB: 1 }, window.APP_CONFIG || {});
+const CONFIGURED = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY && !/YOUR-/.test(CFG.SUPABASE_URL + CFG.SUPABASE_KEY));
+const sb = CONFIGURED ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+  auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+}) : null;
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const S = { settings: {}, programs: [], subjects: [], topics: [], materials: [], user: null, role: null, open: new Set(), booted: false };
+const isAdmin = () => !!S.role;
+const isOwner = () => S.role === 'owner';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '#';
+const fmtSize = b => !b ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const pad = n => String(n).padStart(2, '0');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const extOf = name => (String(name || '').split('?')[0].match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+const by = (arr, key) => arr.reduce((m, x) => ((m[x[key] ?? '_'] ||= []).push(x), m), {});
+const sortFn = (a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at));
+
+function brandHtml(t) {
+  const e = esc(t);
+  return /Criminologist/.test(t) ? e.replace('Criminologist', '<em>Criminologist</em>') : e;
+}
+function toast(msg, type = 'ok', ms = 3800) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<i class="fa-solid ${type === 'err' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+function friendlyError(e) {
+  const m = String(e?.message || e || 'Something went wrong');
+  if (/row-level security|permission denied|not authorized|unauthorized/i.test(m)) return "Your account doesn't have permission to do that.";
+  if (/payload too large|exceeded the maximum|413|too large/i.test(m)) return `That file is too big. The limit is ${CFG.MAX_UPLOAD_MB} MB per file.`;
+  if (/duplicate key.*slug/i.test(m)) return 'That short link name is already used by another program.';
+  if (/duplicate key.*admins/i.test(m)) return 'That e-mail is already an admin.';
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'Connection problem — check your internet and try again.';
+  return m;
+}
+let busyCount = 0;
+function busy(on) {
+  busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+  const b = $('#busy');
+  if (busyCount) b.classList.add('on');
+  else { b.style.width = '100%'; setTimeout(() => { b.classList.remove('on'); b.style.width = ''; }, 250); }
+}
+async function run(fn, okMsg) {
+  busy(true);
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
+  catch (e) { console.error(e); toast(friendlyError(e), 'err', 6000); return undefined; }
+  finally { busy(false); }
+}
+const must = ({ data, error }) => { if (error) throw error; return data; };
+
+/* ---------- data ---------- */
+async function fetchAll(table) {
+  let out = [], from = 0;
+  for (;;) {
+    const rows = must(await sb.from(table).select('*').order('sort').order('created_at').range(from, from + 999));
+    out = out.concat(rows);
+    if (rows.length < 1000) return out;
+    from += 1000;
+  }
+}
+async function loadAll() {
+  const [settings, programs, subjects, topics, materials] = await Promise.all([
+    sb.from('site_settings').select('*').eq('id', 1).maybeSingle().then(must),
+    fetchAll('programs'), fetchAll('subjects'), fetchAll('topics'), fetchAll('materials')
+  ]);
+  Object.assign(S, { settings: settings || {}, programs, subjects, topics, materials });
+}
+async function reload() {
+  const y = window.scrollY;
+  await loadAll();
+  render();
+  window.scrollTo(0, y);
+}
+const program = id => S.programs.find(p => p.id === id);
+const programBySlug = slug => S.programs.find(p => p.slug === slug);
+const subject = id => S.subjects.find(s => s.id === id);
+const topic = id => S.topics.find(t => t.id === id);
+const material = id => S.materials.find(m => m.id === id);
+const subjectsOf = pid => S.subjects.filter(s => s.program_id === pid).sort(sortFn);
+const topicsOf = sid => S.topics.filter(t => t.subject_id === sid).sort(sortFn);
+const matsOfTopic = tid => S.materials.filter(m => m.topic_id === tid).sort(sortFn);
+const matsOfSubjectGeneral = sid => S.materials.filter(m => m.subject_id === sid && !m.topic_id).sort(sortFn);
+const matsOfSubject = sid => S.materials.filter(m => m.subject_id === sid);
+
+function matUrl(m) {
+  if (m.storage_path) return sb.storage.from(CFG.BUCKET).getPublicUrl(m.storage_path).data.publicUrl;
+  return safeUrl(m.url);
+}
+function kindIcon(k) {
+  return { pdf: 'fa-file-pdf', video: 'fa-circle-play', image: 'fa-image', link: 'fa-link', file: 'fa-file-lines' }[k] || 'fa-file';
+}
+function kindLabel(m) {
+  const e = extOf(m.storage_path || m.url);
+  if (m.storage_path) return (e ? e.toUpperCase() : m.kind.toUpperCase());
+  const v = videoEmbed(m.url);
+  if (v) return v.label;
+  if (driveEmbed(m.url)) return 'Google Drive';
+  return m.kind === 'pdf' ? 'PDF link' : m.kind === 'video' ? 'Video link' : 'Link';
+}
+function guessKind(nameOrMime) {
+  const s = String(nameOrMime || '').toLowerCase();
+  if (/pdf/.test(s)) return 'pdf';
+  if (/^video\/|\.(mp4|webm|mov|m4v|ogv|mkv)$/.test(s)) return 'video';
+  if (/^image\/|\.(png|jpe?g|gif|webp|svg)$/.test(s)) return 'image';
+  return 'file';
+}
+
+/* ---------- embeds ---------- */
+function videoEmbed(url) {
+  const u = String(url || '');
+  let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`, label: 'YouTube' };
+  m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return { src: `https://player.vimeo.com/video/${m[1]}`, label: 'Vimeo' };
+  m = u.match(/facebook\.com\/.+\/videos\/|fb\.watch\//);
+  if (m) return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false`, label: 'Facebook video' };
+  return null;
+}
+function driveEmbed(url) {
+  const u = String(url || '');
+  let m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
+  if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+  m = u.match(/docs\.google\.com\/(presentation|document|spreadsheets)\/d\/([\w-]+)/);
+  if (m) return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
+  return null;
+}
+const OFFICE = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'];
+
+/* ---------- router ---------- */
+function parseRoute() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  return parts;
+}
+function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+function render() {
+  if (!CONFIGURED) return renderSetup();
+  renderChrome();
+  const [a, b, c, d] = parseRoute();
+  const app = $('#app');
+  if (a === 'p' && b) app.innerHTML = viewProgram(programBySlug(b));
+  else if (a === 's' && b) {
+    if (c === 't' && d) S.open.add(d);
+    app.innerHTML = viewSubject(subject(b));
+    if (c === 't' && d) setTimeout(() => document.getElementById('t-' + d)?.scrollIntoView({ block: 'center' }), 50);
+  }
+  else if (a === 'search') app.innerHTML = viewSearch(b || '');
+  else app.innerHTML = viewHome();
+  const q = a === 'search' ? (b || '') : '';
+  for (const id of ['topSearch', 'mSearch']) { const el = $('#' + id); if (document.activeElement !== el) el.value = q; }
+  const hs = $('#heroSearch'); if (hs) hs.addEventListener('input', onSearchInput);
+}
+
+function renderChrome() {
+  const st = S.settings || {};
+  const title = st.site_title || 'IFeelSoCriminologistRightNow';
+  document.title = title;
+  $('#brandName').innerHTML = brandHtml(title);
+  $('#brandSub').textContent = st.author || '';
+  $('#footLeft').innerHTML = `© ${new Date().getFullYear()} ${esc(title)}${st.footer_note ? ' · ' + esc(st.footer_note) : ''}`;
+  $('#topActions').innerHTML = isAdmin()
+    ? `<span class="pill-admin" title="${esc(S.user?.email)}"><span>ADMIN</span></span>
+       <button class="icon-btn" data-act="admin-panel" title="Admin panel"><i class="fa-solid fa-gear"></i></button>
+       <button class="icon-btn" data-act="signout" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>`
+    : '';
+  $('#footRight').innerHTML = S.user
+    ? `${esc(S.user.email)} · <button data-act="signout">Sign out</button>`
+    : `<button data-act="signin"><i class="fa-solid fa-lock" style="font-size:11px"></i> Admin sign in</button>`;
+}
+
+function renderSetup() {
+  $('#app').innerHTML = `<div class="setup">
+    <h2 style="margin-top:0"><i class="fa-solid fa-plug" style="color:var(--red)"></i> Almost there</h2>
+    <p>This site isn't connected to its database yet. Open <code>public/config.js</code> and paste your Supabase
+    <b>Project URL</b> and <b>publishable (anon) key</b>, then publish again.</p>
+    <p style="color:var(--muted);font-size:14px">See <code>SETUP-GUIDE.md</code> in the repository for step-by-step instructions.</p></div>`;
+}
+
+/* ---------- views ---------- */
+function crumbs(items) {
+  return `<nav class="crumbs"><a href="#/"><i class="fa-solid fa-house" style="font-size:12px"></i> Home</a>${items.map(([l, h]) =>
+    `<i class="fa-solid fa-chevron-right"></i>${h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`}`).join('')}</nav>`;
+}
+function adminBtns(type, id, { move = true, extra = '' } = {}) {
+  if (!isAdmin()) return '';
+  return `<div class="admin-row">${extra}${move ? `
+    <button class="icon-btn" data-act="move" data-type="${type}" data-id="${id}" data-dir="-1" title="Move up"><i class="fa-solid fa-arrow-up"></i></button>
+    <button class="icon-btn" data-act="move" data-type="${type}" data-id="${id}" data-dir="1" title="Move down"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
+    <button class="icon-btn" data-act="${type}-edit" data-id="${id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+    <button class="icon-btn del" data-act="${type}-del" data-id="${id}" title="Delete"><i class="fa-solid fa-trash"></i></button></div>`;
+}
+
+function viewHome() {
+  const st = S.settings || {};
+  const recent = [...S.materials].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 6);
+  const cards = S.programs.slice().sort(sortFn).map(p => {
+    const subs = subjectsOf(p.id), files = S.materials.filter(m => subs.some(s => s.id === m.subject_id)).length;
+    return `<a class="card" href="#/p/${encodeURIComponent(p.slug)}">
+      ${p.subtitle ? `<span class="chip"><i class="fa-solid fa-graduation-cap"></i>${esc(p.subtitle)}</span>` : ''}
+      <h3>${esc(p.title)}</h3>
+      ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+      <div class="stats"><span><i class="fa-solid fa-layer-group"></i>${plural(subs.length, 'subject')}</span><span><i class="fa-solid fa-file"></i>${plural(files, 'file')}</span></div>
+      ${isAdmin() ? `<div class="corner">${adminBtns('program', p.id)}</div>` : ''}
+    </a>`;
+  }).join('');
+  return `
+  <section class="hero">
+    <h1>${brandHtml(st.site_title || 'IFeelSoCriminologistRightNow')}</h1>
+    ${st.tagline ? `<p>${esc(st.tagline)}</p>` : ''}
+    ${st.author ? `<div class="by">${esc(st.author)}</div>` : ''}
+    <label class="hero-search"><span class="sr">Search</span><i class="fa-solid fa-magnifying-glass"></i><input id="heroSearch" type="search" placeholder="Search a theory, topic or file…" autocomplete="off"></label>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2><i class="fa-solid fa-building-columns"></i> Programs</h2></div>
+    <div class="grid">${cards}${isAdmin() ? `<button class="card add" data-act="program-add"><i class="fa-solid fa-plus"></i> Add program</button>` : ''}</div>
+    ${!S.programs.length && !isAdmin() ? `<div class="empty-big"><i class="fa-solid fa-box-open"></i><b>Nothing here yet</b>Content is being prepared.</div>` : ''}
+  </section>
+  ${recent.length ? `<section class="sec">
+    <div class="sec-h"><h2><i class="fa-solid fa-clock-rotate-left"></i> Recently added</h2></div>
+    <div class="mats">${recent.map(m => matRow(m, { context: true, admin: false })).join('')}</div>
+  </section>` : ''}`;
+}
+
+function viewProgram(p) {
+  if (!p) return notFound();
+  const subs = subjectsOf(p.id);
+  const groups = [];
+  for (const s of subs) { const g = s.group_label || ''; let gr = groups.find(x => x.label === g); if (!gr) groups.push(gr = { label: g, items: [] }); gr.items.push(s); }
+  const subjCard = s => {
+    const nt = topicsOf(s.id).length, nf = matsOfSubject(s.id).length;
+    return `<a class="card" href="#/s/${s.id}">
+      ${s.code ? `<span class="chip">${esc(s.code)}</span>` : `<span class="chip grey"><i class="fa-solid fa-book"></i> Subject</span>`}
+      <h3>${esc(s.title)}</h3>
+      ${s.description ? `<p>${esc(s.description)}</p>` : ''}
+      <div class="stats">${nt ? `<span><i class="fa-solid fa-list-ol"></i>${plural(nt, 'topic')}</span>` : ''}<span><i class="fa-solid fa-file"></i>${nf ? plural(nf, 'file') : 'No files yet'}</span></div>
+      ${isAdmin() ? `<div class="corner">${adminBtns('subject', s.id)}</div>` : ''}
+    </a>`;
+  };
+  return `${crumbs([[p.title]])}
+  <div class="phead">
+    <div>${p.subtitle ? `<span class="chip"><i class="fa-solid fa-graduation-cap"></i>${esc(p.subtitle)}</span>` : ''}
+      <h1>${esc(p.title)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ''}</div>
+    ${isAdmin() ? `<div class="toolbar">
+      <button class="btn primary sm" data-act="subject-add" data-program="${p.id}"><i class="fa-solid fa-plus"></i> Add subject</button>
+      <button class="btn sm" data-act="program-edit" data-id="${p.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+      <button class="btn danger sm" data-act="program-del" data-id="${p.id}"><i class="fa-solid fa-trash"></i></button></div>` : ''}
+  </div>
+  ${groups.length ? groups.map(g => `<section class="sec">
+      ${g.label ? `<div class="sec-h"><h2><i class="fa-solid fa-bookmark"></i> ${esc(g.label)}</h2></div>` : ''}
+      <div class="grid sm">${g.items.map(subjCard).join('')}</div></section>`).join('')
+    : `<div class="sec empty-big"><i class="fa-solid fa-folder-open"></i><b>No subjects yet</b>${isAdmin() ? 'Use “Add subject” to start.' : 'Check back soon.'}</div>`}`;
+}
+
+function matRow(m, { context = false, admin = true } = {}) {
+  const s = subject(m.subject_id), t = m.topic_id ? topic(m.topic_id) : null;
+  const meta = [kindLabel(m), fmtSize(m.size_bytes)].filter(Boolean).join(' · ');
+  const where = context && s ? ` · ${esc(s.title)}${t ? ' › ' + esc(t.title) : ''}` : '';
+  return `<div class="mat">
+    <button class="mat-main" data-act="mat-open" data-id="${m.id}">
+      <span class="kind ${m.kind}"><i class="fa-solid ${kindIcon(m.kind)}"></i></span>
+      <span class="mat-t"><b>${esc(m.title)}</b><small>${esc(meta)}${where}</small></span>
+    </button>
+    ${admin ? adminBtns('mat', m.id) : ''}
+  </div>`;
+}
+function uploadBtns(sid, tid) {
+  if (!isAdmin()) return '';
+  return `<div class="admin-row inline">
+    <button class="btn sm primary" data-act="upload" data-subject="${sid}" data-topic="${tid || ''}"><i class="fa-solid fa-cloud-arrow-up"></i> Upload files</button>
+    <button class="btn sm" data-act="link-add" data-subject="${sid}" data-topic="${tid || ''}"><i class="fa-solid fa-link"></i> Add link / video</button></div>`;
+}
+
+function viewSubject(s) {
+  if (!s) return notFound();
+  const p = program(s.program_id);
+  const topics = topicsOf(s.id), general = matsOfSubjectGeneral(s.id), nf = matsOfSubject(s.id).length;
+  const topicHtml = (t, i) => {
+    const mats = matsOfTopic(t.id), open = S.open.has(t.id);
+    return `<div class="topic ${open ? 'open' : ''}" id="t-${t.id}">
+      <div class="topic-top">
+        <button class="topic-head" data-act="topic-toggle" data-id="${t.id}" aria-expanded="${open}">
+          <span class="num">${pad(i + 1)}</span><span class="topic-title">${esc(t.title)}</span>
+          <span class="badge ${mats.length ? 'has' : ''}">${mats.length ? plural(mats.length, 'file') : 'No files yet'}</span>
+          <i class="fa-solid fa-chevron-down chev"></i>
+        </button>
+        ${adminBtns('topic', t.id)}
+      </div>
+      <div class="topic-body">
+        ${t.description ? `<p class="topic-desc">${esc(t.description)}</p>` : ''}
+        ${mats.length ? `<div class="mats">${mats.map(m => matRow(m)).join('')}</div>` : `<div class="empty"><i class="fa-regular fa-folder-open"></i> No files for this topic yet.</div>`}
+        ${uploadBtns(s.id, t.id)}
+      </div>
+    </div>`;
+  };
+  return `${crumbs([[p?.title || 'Program', p ? '#/p/' + encodeURIComponent(p.slug) : ''], [s.title]])}
+  <div class="phead">
+    <div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${s.code ? `<span class="chip">${esc(s.code)}</span>` : ''}${s.group_label ? `<span class="chip grey">${esc(s.group_label)}</span>` : ''}</div>
+      <h1>${esc(s.title)}</h1>${s.description ? `<p>${esc(s.description)}</p>` : ''}
+      <div class="meta">${topics.length ? `<span><i class="fa-solid fa-list-ol"></i> ${plural(topics.length, 'topic')}</span>` : ''}<span><i class="fa-solid fa-file"></i> ${nf ? plural(nf, 'file') : 'No files yet'}</span></div>
+    </div>
+    ${isAdmin() ? `<div class="toolbar">
+      <button class="btn primary sm" data-act="upload" data-subject="${s.id}" data-topic=""><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+      <button class="btn sm" data-act="link-add" data-subject="${s.id}" data-topic=""><i class="fa-solid fa-link"></i> Link</button>
+      <button class="btn sm" data-act="topic-add" data-subject="${s.id}"><i class="fa-solid fa-plus"></i> Topic</button>
+      <button class="btn sm" data-act="topic-bulk" data-subject="${s.id}"><i class="fa-solid fa-list"></i> Many topics</button>
+      <button class="btn sm" data-act="subject-edit" data-id="${s.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+      <button class="btn danger sm" data-act="subject-del" data-id="${s.id}"><i class="fa-solid fa-trash"></i></button></div>` : ''}
+  </div>
+  ${general.length ? `<section class="sec"><div class="sec-h"><h2><i class="fa-solid fa-folder"></i> Subject files</h2></div>
+     <div class="mats">${general.map(m => matRow(m)).join('')}</div></section>` : ''}
+  ${topics.length ? `<section class="sec">
+      <div class="sec-h"><h2><i class="fa-solid fa-list-ol"></i> Topics</h2>
+        <button class="btn sm ghost" data-act="toggle-all" data-subject="${s.id}">${topics.every(t => S.open.has(t.id)) ? 'Collapse all' : 'Expand all'}</button></div>
+      <div class="topics">${topics.map(topicHtml).join('')}</div></section>` : ''}
+  ${!topics.length && !general.length ? `<div class="sec empty-big"><i class="fa-regular fa-folder-open"></i><b>No files for this area yet.</b>${isAdmin() ? 'Upload files, add a link, or add topics with the buttons above.' : 'Check back soon.'}</div>` : ''}`;
+}
+
+function viewSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return `${crumbs([['Search']])}<div class="empty-big"><i class="fa-solid fa-magnifying-glass"></i><b>Type to search</b>Theories, topics, subjects and file names.</div>`;
+  const hit = (...txt) => { const h = txt.join(' ').toLowerCase(); return words.every(w => h.includes(w)); };
+  const mark = t => { let s = esc(t); for (const w of words) { if (w.length < 2) continue; s = s.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;') + ')', 'ig'), '<mark>$1</mark>'); } return s; };
+  const subs = S.subjects.filter(s => hit(s.title, s.code, s.description, s.group_label));
+  const tops = S.topics.filter(t => hit(t.title, t.description));
+  const mats = S.materials.filter(m => hit(m.title));
+  const total = subs.length + tops.length + mats.length;
+  const block = (title, icon, items) => items.length ? `<section class="sec"><div class="sec-h"><h2><i class="fa-solid ${icon}"></i> ${title} (${items.length})</h2></div><div class="res">${items.join('')}</div></section>` : '';
+  return `${crumbs([['Search: ' + q]])}
+    <h1 style="margin:0;font-size:24px;letter-spacing:-.02em">${total ? plural(total, 'result') : 'No results'} for “${esc(q)}”</h1>
+    ${block('Subjects', 'fa-book', subs.map(s => `<a href="#/s/${s.id}"><span class="kind file"><i class="fa-solid fa-book"></i></span><span><b>${mark(s.title)}</b><small>${esc(program(s.program_id)?.title || '')}</small></span></a>`))}
+    ${block('Topics', 'fa-list-ol', tops.map(t => { const s = subject(t.subject_id); const n = matsOfTopic(t.id).length; return `<a href="#/s/${t.subject_id}/t/${t.id}"><span class="kind link"><i class="fa-solid fa-hashtag"></i></span><span><b>${mark(t.title)}</b><small>${esc(s?.title || '')} · ${n ? plural(n, 'file') : 'No files yet'}</small></span></a>`; }))}
+    ${block('Files', 'fa-file', mats.map(m => { const s = subject(m.subject_id), t = m.topic_id && topic(m.topic_id); return `<button class="r" data-act="mat-open" data-id="${m.id}"><span class="kind ${m.kind}"><i class="fa-solid ${kindIcon(m.kind)}"></i></span><span><b>${mark(m.title)}</b><small>${esc(kindLabel(m))} · ${esc(s?.title || '')}${t ? ' › ' + esc(t.title) : ''}</small></span></button>`; }))}`;
+}
+function notFound() {
+  return `${crumbs([['Not found']])}<div class="empty-big"><i class="fa-solid fa-circle-question"></i><b>This page doesn't exist anymore</b><a href="#/" style="color:var(--red-txt)">Back to home</a></div>`;
+}
+
+/* ---------- search box ---------- */
+let searchT;
+function onSearchInput(e) {
+  clearTimeout(searchT);
+  const v = e.target.value.trim();
+  searchT = setTimeout(() => {
+    if (v) { const h = '#/search/' + encodeURIComponent(v); if (location.hash !== h) history.replaceState(null, '', h); render(); if (e.target.id === 'heroSearch') { const box = window.innerWidth <= 760 ? $('#mSearch') : $('#topSearch'); box.value = v; box.focus(); } }
+    else if (parseRoute()[0] === 'search') { history.replaceState(null, '', '#/'); render(); }
+  }, 220);
+}
+$('#topSearch').addEventListener('input', onSearchInput);
+$('#mSearch').addEventListener('input', onSearchInput);
+
+/* ---------- modals ---------- */
+const modalStack = [];
+function openModal(html, { wide = false, onClose } = {}) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `<div class="modal ${wide ? 'wide' : ''}">${html}</div>`;
+  const entry = { ov, onClose };
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeModal(entry); });
+  ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(entry); });
+  $('#modals').appendChild(ov);
+  modalStack.push(entry);
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => ov.querySelector('input:not([type=file]),textarea,select')?.focus(), 30);
+  entry.el = ov.firstElementChild;
+  return entry;
+}
+function closeModal(entry = modalStack[modalStack.length - 1], value) {
+  if (!entry) return;
+  const i = modalStack.indexOf(entry);
+  if (i < 0) return;
+  modalStack.splice(i, 1);
+  entry.ov.remove();
+  if (!modalStack.length && !$('#viewer').classList.contains('on')) document.body.style.overflow = '';
+  entry.onClose?.(value);
+}
+function fieldHtml(f) {
+  const id = 'f_' + f.name;
+  const common = `id="${id}" name="${f.name}" ${f.required ? 'required' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}`;
+  let input;
+  if (f.type === 'textarea') input = `<textarea ${common} rows="${f.rows || 4}">${esc(f.value)}</textarea>`;
+  else if (f.type === 'select') input = `<select ${common}>${f.options.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(f.value ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  else input = `<input ${common} type="${f.type || 'text'}" value="${esc(f.value)}" ${f.list ? `list="${id}_l"` : ''} autocomplete="off">${f.list ? `<datalist id="${id}_l">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`;
+  return `<div class="field"><label for="${id}">${esc(f.label)}</label>${input}${f.hint ? `<div class="hint">${f.hint}</div>` : ''}</div>`;
+}
+function formModal({ title, icon = 'fa-pen', sub = '', fields = [], submit = 'Save', danger = false }) {
+  return new Promise(resolve => {
+    const m = openModal(`<form novalidate>
+      <h3><i class="fa-solid ${icon}"></i> ${esc(title)}</h3>${sub ? `<p class="sub">${sub}</p>` : '<div style="height:12px"></div>'}
+      ${fields.map(fieldHtml).join('')}
+      <div class="modal-actions"><button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${esc(submit)}</button></div></form>`, { onClose: v => resolve(v ?? null) });
+    const form = m.el.querySelector('form');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const vals = Object.fromEntries(new FormData(form).entries());
+      for (const k in vals) vals[k] = String(vals[k]).trim();
+      const missing = fields.find(f => f.required && !vals[f.name]);
+      if (missing) { toast(`Please fill in “${missing.label}”.`, 'err'); form.querySelector(`[name="${missing.name}"]`).focus(); return; }
+      closeModal(m, vals);
+    });
+  });
+}
+const confirmModal = (title, sub, submit = 'Delete') => formModal({ title, sub, submit, danger: true, icon: 'fa-triangle-exclamation' });
+
+/* ---------- auth ---------- */
+async function refreshAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.user = session?.user || null;
+  S.role = null;
+  if (S.user) {
+    const { data, error } = await sb.rpc('my_role');
+    if (!error) S.role = data || null;
+  }
+}
+function signInModal() {
+  const m = openModal(`
+    <h3><i class="fa-solid fa-lock"></i> Admin sign in</h3>
+    <p class="sub">Only approved admin accounts can add, edit or delete content. Visitors don't need to sign in.</p>
+    <button class="btn primary" style="width:100%;height:46px" data-act="google"><i class="fa-brands fa-google"></i> Continue with Google</button>
+    <div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--dim);font-size:12px"><span style="flex:1;height:1px;background:var(--border)"></span>or get a sign-in link by e-mail<span style="flex:1;height:1px;background:var(--border)"></span></div>
+    <form id="otpForm" class="field" style="display:flex;gap:8px;margin:0">
+      <input type="email" name="email" placeholder="you@example.com" required style="flex:1">
+      <button class="btn" type="submit">Send link</button></form>
+    <div class="modal-actions"><button class="btn ghost" data-close>Close</button></div>`);
+  m.el.querySelector('[data-act=google]').addEventListener('click', async e => {
+    e.stopPropagation();
+    sessionStorage.setItem('returnHash', location.hash);
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+    if (error) toast(friendlyError(error), 'err');
+  });
+  m.el.querySelector('#otpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = e.target.email.value.trim().toLowerCase();
+    if (!email) return;
+    sessionStorage.setItem('returnHash', location.hash);
+    const r = await run(async () => must(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } })));
+    if (r !== undefined) { closeModal(m); toast(`Sign-in link sent to ${email}. Open it on this device.`, 'info', 8000); }
+  });
+}
+async function afterSignIn() {
+  if (!S.user) return;
+  if (isAdmin()) toast(`Welcome, ${S.user.email} — admin mode is on.`);
+  else {
+    toast(`${S.user.email} isn't on the admin list, so you were signed out.`, 'err', 7000);
+    await sb.auth.signOut();
+    S.user = null; S.role = null;
+  }
+}
+
+/* ---------- ordering ---------- */
+async function move(type, id, dir) {
+  let list, table;
+  if (type === 'program') { table = 'programs'; list = S.programs.slice().sort(sortFn); }
+  else if (type === 'subject') { table = 'subjects'; const s = subject(id); list = subjectsOf(s.program_id); }
+  else if (type === 'topic') { table = 'topics'; list = topicsOf(topic(id).subject_id); }
+  else { table = 'materials'; const m = material(id); list = m.topic_id ? matsOfTopic(m.topic_id) : matsOfSubjectGeneral(m.subject_id); }
+  const i = list.findIndex(x => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  const changes = list.map((x, k) => ({ id: x.id, sort: k, old: x.sort })).filter(c => c.sort !== c.old);
+  await run(async () => {
+    for (const c of changes) must(await sb.from(table).update({ sort: c.sort }).eq('id', c.id));
+    await reload();
+  });
+}
+const nextSort = list => list.reduce((mx, x) => Math.max(mx, x.sort), -1) + 1;
+
+/* ---------- storage ---------- */
+const safeName = n => String(n).normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-120) || 'file';
+async function removeFiles(paths) {
+  paths = paths.filter(Boolean);
+  for (let i = 0; i < paths.length; i += 100) must(await sb.storage.from(CFG.BUCKET).remove(paths.slice(i, i + 100)));
+}
+async function uploadWithProgress(path, file, onProgress) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error('Your sign-in expired. Please sign in again.');
+  const encPath = path.split('/').map(encodeURIComponent).join('/');
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${CFG.SUPABASE_URL}/storage/v1/object/${CFG.BUCKET}/${encPath}`);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+    xhr.setRequestHeader('apikey', CFG.SUPABASE_KEY);
+    xhr.setRequestHeader('x-upsert', 'false');
+    xhr.setRequestHeader('cache-control', 'max-age=3600');
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) return resolve();
+      let msg = 'Upload failed (' + xhr.status + ')';
+      try { const j = JSON.parse(xhr.responseText); msg = j.message || j.error || msg; } catch (_) {}
+      if (xhr.status === 413) msg = 'too large';
+      reject(new Error(msg));
+    };
+    xhr.onerror = () => reject(new Error('Network error'));
+    xhr.send(file);
+  });
+}
+
+function topicOptions(sid) {
+  return [['', '— Whole subject (not under a topic) —'], ...topicsOf(sid).map((t, i) => [t.id, `${pad(i + 1)}. ${t.title}`])];
+}
+
+function uploadModal(sid, tid) {
+  const s = subject(sid);
+  const max = CFG.MAX_UPLOAD_MB * 1048576;
+  let files = [], uploading = false, done = false;
+  const m = openModal(`
+    <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload files</h3>
+    <p class="sub">${esc(s.title)} · PDFs, videos, images, PowerPoint/Word files. Max ${CFG.MAX_UPLOAD_MB} MB each.</p>
+    <div class="field"><label>Put the files under</label><select id="upTarget">${topicOptions(sid).map(([v, l]) => `<option value="${v}" ${v === (tid || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+    <label class="drop" id="upDrop"><i class="fa-solid fa-file-arrow-up"></i><b>Tap to choose files</b> or drag them here
+      <input type="file" id="upInput" multiple hidden accept=".pdf,.mp4,.webm,.mov,.m4v,.png,.jpg,.jpeg,.webp,.gif,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt"></label>
+    <div id="upList"></div>
+    <div class="modal-actions"><button class="btn ghost" data-close id="upCancel">Close</button><button class="btn primary" id="upGo" disabled><i class="fa-solid fa-upload"></i> Upload</button></div>`,
+    { wide: true });
+  const list = m.el.querySelector('#upList'), go = m.el.querySelector('#upGo'), drop = m.el.querySelector('#upDrop'), input = m.el.querySelector('#upInput');
+  const draw = () => {
+    list.innerHTML = files.map((f, i) => `<div class="up-row" data-i="${i}">
+      <div class="top"><span class="kind ${guessKind(f.file.type || f.file.name)}" style="width:30px;height:30px;font-size:13px"><i class="fa-solid ${kindIcon(guessKind(f.file.type || f.file.name))}"></i></span>
+        <input value="${esc(f.title)}" data-i="${i}" ${uploading || f.state === 'done' ? 'disabled' : ''} aria-label="Title">
+        ${!uploading && f.state !== 'done' ? `<button class="icon-btn del" data-rm="${i}" title="Remove"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>
+      <div class="st ${f.state === 'err' ? 'err' : f.state === 'done' ? 'ok' : ''}"><span>${esc(f.file.name)} · ${fmtSize(f.file.size)}</span><span>${f.state === 'done' ? '✓ Uploaded' : f.state === 'err' ? esc(f.msg) : f.state === 'up' ? Math.round(f.p * 100) + '%' : ''}</span></div>
+      ${f.state === 'up' ? `<div class="bar"><div style="width:${f.p * 100}%"></div></div>` : ''}</div>`).join('');
+    const pending = files.filter(f => f.state === 'ready').length;
+    go.disabled = uploading || !pending;
+    go.innerHTML = uploading ? '<i class="fa-solid fa-spinner fa-spin"></i> Uploading…' : `<i class="fa-solid fa-upload"></i> Upload${pending ? ' ' + pending : ''}`;
+  };
+  const add = fl => {
+    for (const file of fl) {
+      const tooBig = file.size > max;
+      files.push({ file, title: file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim(), state: tooBig ? 'err' : 'ready', p: 0,
+        msg: tooBig ? `Over ${CFG.MAX_UPLOAD_MB} MB — upload to YouTube/Google Drive and use “Add link” instead` : '' });
+    }
+    draw();
+  };
+  input.addEventListener('change', () => { add(input.files); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => add(e.dataTransfer.files));
+  list.addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) files[i].title = e.target.value; });
+  list.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.dataset.rm, 1); draw(); } });
+  go.addEventListener('click', async () => {
+    uploading = true; draw();
+    const target = m.el.querySelector('#upTarget').value || null;
+    const siblings = target ? matsOfTopic(target) : matsOfSubjectGeneral(sid);
+    let sort = nextSort(siblings), ok = 0;
+    for (const f of files) {
+      if (f.state !== 'ready') continue;
+      f.state = 'up'; draw();
+      const path = `${sid}/${target || 'general'}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName(f.file.name)}`;
+      try {
+        let last = 0;
+        await uploadWithProgress(path, f.file, p => { f.p = p; if (Date.now() - last > 120) { last = Date.now(); draw(); } });
+        const { error } = await sb.from('materials').insert({
+          subject_id: sid, topic_id: target, kind: guessKind(f.file.type || f.file.name), title: f.title.trim() || f.file.name,
+          storage_path: path, size_bytes: f.file.size, mime: f.file.type || '', sort: sort++
+        });
+        if (error) { await sb.storage.from(CFG.BUCKET).remove([path]); throw error; }
+        f.state = 'done'; ok++;
+      } catch (e) { f.state = 'err'; f.msg = friendlyError(e); }
+      draw();
+    }
+    uploading = false; done = true; draw();
+    if (ok) { toast(`${plural(ok, 'file')} uploaded.`); if (target) S.open.add(target); await run(reload); }
+    m.el.querySelector('#upCancel').textContent = 'Done';
+  });
+  draw();
+}
+
+async function linkModal(sid, tid, existing) {
+  const v = await formModal({
+    title: existing ? 'Edit link' : 'Add link / video', icon: 'fa-link',
+    sub: 'Best for big videos: upload to YouTube (Unlisted) or Google Drive (“Anyone with the link”) and paste the link here. It plays right on the site.',
+    fields: [
+      { name: 'url', label: 'Link', type: 'url', value: existing?.url || '', placeholder: 'https://youtu.be/…  or  https://drive.google.com/file/d/…', required: true },
+      { name: 'title', label: 'Title', value: existing?.title || '', placeholder: 'e.g. Lecture video — Labeling Theory', required: true },
+      { name: 'kind', label: 'Type', type: 'select', value: existing?.kind || 'auto', options: [['auto', 'Detect automatically'], ['video', 'Video'], ['pdf', 'PDF / document'], ['link', 'Other website link']] },
+      { name: 'topic_id', label: 'Put it under', type: 'select', value: existing ? (existing.topic_id || '') : (tid || ''), options: topicOptions(sid) }
+    ], submit: existing ? 'Save' : 'Add'
+  });
+  if (!v) return;
+  if (safeUrl(v.url) === '#') return toast('Please paste a full link starting with https://', 'err');
+  let kind = v.kind;
+  if (kind === 'auto') kind = videoEmbed(v.url) || /\.(mp4|webm|mov)(\?|$)/i.test(v.url) ? 'video' : /\.pdf(\?|$)/i.test(v.url) ? 'pdf' : driveEmbed(v.url) ? 'pdf' : 'link';
+  const row = { url: v.url, title: v.title, kind, topic_id: v.topic_id || null };
+  await run(async () => {
+    if (existing) must(await sb.from('materials').update(row).eq('id', existing.id));
+    else must(await sb.from('materials').insert({ ...row, subject_id: sid, sort: nextSort(row.topic_id ? matsOfTopic(row.topic_id) : matsOfSubjectGeneral(sid)) }));
+    if (row.topic_id) S.open.add(row.topic_id);
+    await reload();
+  }, existing ? 'Saved.' : 'Link added.');
+}
+
+/* ---------- CRUD: programs / subjects / topics / materials ---------- */
+const slugify = t => String(t).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 40) || 'program';
+
+async function programForm(p) {
+  const v = await formModal({
+    title: p ? 'Edit program' : 'Add program', icon: 'fa-graduation-cap',
+    fields: [
+      { name: 'title', label: 'Title', value: p?.title, required: true, placeholder: 'e.g. Master of Science in Criminal Justice' },
+      { name: 'subtitle', label: 'Small label', value: p?.subtitle, placeholder: 'e.g. MSCJ · Graduate Studies' },
+      { name: 'description', label: 'Description', type: 'textarea', rows: 3, value: p?.description },
+      { name: 'slug', label: 'Short link name', value: p?.slug, placeholder: 'e.g. masteral', hint: 'Used in the page address: …/#/p/<b>masteral</b>. Letters, numbers and dashes only.' }
+    ]
+  });
+  if (!v) return;
+  const row = { title: v.title, subtitle: v.subtitle, description: v.description, slug: slugify(v.slug || v.title) };
+  await run(async () => {
+    if (p) {
+      must(await sb.from('programs').update(row).eq('id', p.id));
+      if (parseRoute()[0] === 'p' && row.slug !== p.slug) history.replaceState(null, '', '#/p/' + row.slug);
+    } else must(await sb.from('programs').insert({ ...row, sort: nextSort(S.programs) }));
+    await reload();
+  }, 'Saved.');
+}
+async function subjectForm(s, programId) {
+  const pid = s?.program_id || programId;
+  const labels = [...new Set(subjectsOf(pid).map(x => x.group_label).filter(Boolean))];
+  const v = await formModal({
+    title: s ? 'Edit subject' : 'Add subject', icon: 'fa-book',
+    fields: [
+      { name: 'title', label: 'Subject / area title', value: s?.title, required: true, placeholder: 'e.g. Advanced Theories of Crime Causation' },
+      { name: 'code', label: 'Code (optional)', value: s?.code, placeholder: 'e.g. CJ 501' },
+      { name: 'group_label', label: 'Group (optional)', value: s ? s.group_label : (labels[labels.length - 1] || ''), list: ['1st Year', '2nd Year', '3rd Year', '4th Year', ...labels], placeholder: 'e.g. 1st Year', hint: 'Subjects with the same group are shown together.' },
+      { name: 'description', label: 'Description (optional)', type: 'textarea', rows: 3, value: s?.description },
+      { name: 'program_id', label: 'Program', type: 'select', value: pid, options: S.programs.slice().sort(sortFn).map(p => [p.id, p.title]) }
+    ]
+  });
+  if (!v) return;
+  await run(async () => {
+    if (s) must(await sb.from('subjects').update(v).eq('id', s.id));
+    else must(await sb.from('subjects').insert({ ...v, sort: nextSort(subjectsOf(v.program_id)) }));
+    await reload();
+  }, 'Saved.');
+}
+async function topicForm(t, sid) {
+  const v = await formModal({
+    title: t ? 'Edit topic' : 'Add topic', icon: 'fa-hashtag',
+    fields: [
+      { name: 'title', label: 'Topic title', value: t?.title, required: true, placeholder: 'e.g. Labeling Theory and Criminal Behavior' },
+      { name: 'description', label: 'Short note (optional)', type: 'textarea', rows: 3, value: t?.description }
+    ]
+  });
+  if (!v) return;
+  await run(async () => {
+    if (t) must(await sb.from('topics').update(v).eq('id', t.id));
+    else must(await sb.from('topics').insert({ ...v, subject_id: sid, sort: nextSort(topicsOf(sid)) }));
+    await reload();
+  }, 'Saved.');
+}
+async function topicBulk(sid) {
+  const v = await formModal({
+    title: 'Add many topics', icon: 'fa-list',
+    sub: 'Paste one topic per line. Numbers at the start (like “12.”) are removed automatically.',
+    fields: [{ name: 'lines', label: 'Topics', type: 'textarea', rows: 10, required: true, placeholder: '1. Social Disorganization Theory\n2. Conflict Theory and Crime\n…' }], submit: 'Add topics'
+  });
+  if (!v) return;
+  const titles = v.lines.split('\n').map(l => l.replace(/^\s*\d+\s*[.)-]?\s*/, '').trim()).filter(Boolean);
+  if (!titles.length) return;
+  let sort = nextSort(topicsOf(sid));
+  await run(async () => {
+    must(await sb.from('topics').insert(titles.map(title => ({ subject_id: sid, title, sort: sort++ }))));
+    await reload();
+  }, `${plural(titles.length, 'topic')} added.`);
+}
+async function matEdit(m) {
+  if (!m.storage_path) return linkModal(m.subject_id, m.topic_id, m);
+  const v = await formModal({
+    title: 'Edit file', icon: 'fa-file-pen',
+    fields: [
+      { name: 'title', label: 'Title', value: m.title, required: true },
+      { name: 'topic_id', label: 'Put it under', type: 'select', value: m.topic_id || '', options: topicOptions(m.subject_id) }
+    ]
+  });
+  if (!v) return;
+  const topic_id = v.topic_id || null;
+  const row = { title: v.title, topic_id };
+  if (topic_id !== m.topic_id) row.sort = nextSort(topic_id ? matsOfTopic(topic_id) : matsOfSubjectGeneral(m.subject_id));
+  await run(async () => { must(await sb.from('materials').update(row).eq('id', m.id)); if (topic_id) S.open.add(topic_id); await reload(); }, 'Saved.');
+}
+
+async function deleteWithFiles(table, id, mats, after) {
+  await run(async () => {
+    await removeFiles(mats.map(m => m.storage_path));
+    must(await sb.from(table).delete().eq('id', id));
+    if (after) after();
+    await reload();
+  }, 'Deleted.');
+}
+async function programDel(p) {
+  const subs = subjectsOf(p.id), mats = S.materials.filter(m => subs.some(s => s.id === m.subject_id));
+  const ok = await confirmModal(`Delete “${p.title}”?`, `This also deletes its <b>${plural(subs.length, 'subject')}</b>, their topics, and <b>${plural(mats.length, 'file')}</b>. This can't be undone.`);
+  if (ok) deleteWithFiles('programs', p.id, mats, () => { if (parseRoute()[0] === 'p') history.replaceState(null, '', '#/'); });
+}
+async function subjectDel(s) {
+  const mats = matsOfSubject(s.id), nt = topicsOf(s.id).length;
+  const ok = await confirmModal(`Delete “${s.title}”?`, `This also deletes <b>${plural(nt, 'topic')}</b> and <b>${plural(mats.length, 'file')}</b>. This can't be undone.`);
+  if (ok) deleteWithFiles('subjects', s.id, mats, () => { const p = program(s.program_id); if (parseRoute()[0] === 's') history.replaceState(null, '', p ? '#/p/' + p.slug : '#/'); });
+}
+async function topicDel(t) {
+  const mats = matsOfTopic(t.id);
+  const ok = await confirmModal(`Delete topic “${t.title}”?`, mats.length ? `Its <b>${plural(mats.length, 'file')}</b> will be deleted too. This can't be undone.` : 'This topic has no files.');
+  if (ok) deleteWithFiles('topics', t.id, mats);
+}
+async function matDel(m) {
+  const ok = await confirmModal(`Delete “${m.title}”?`, m.storage_path ? 'The file will be removed from storage. This can\'t be undone.' : 'This removes the link from the site.');
+  if (ok) deleteWithFiles('materials', m.id, [m]);
+}
+
+/* ---------- admin panel ---------- */
+async function adminPanel(tab = 'site') {
+  const m = openModal(`<h3><i class="fa-solid fa-gear"></i> Admin panel</h3>
+    <p class="sub">Signed in as <b>${esc(S.user.email)}</b> · ${isOwner() ? 'Owner' : 'Collaborator'}</p>
+    <div class="tabs">${[['site', 'Site text'], ['admins', 'Admins & collaborators'], ['storage', 'Storage']].map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div id="apBody"></div>
+    <div class="modal-actions"><button class="btn ghost" data-close>Close</button></div>`, { wide: true });
+  const body = m.el.querySelector('#apBody');
+  m.el.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    $$('.tabs button', m.el).forEach(x => x.classList.toggle('on', x === b));
+    show(b.dataset.tab);
+  });
+  async function show(t) {
+    if (t === 'site') {
+      const st = S.settings || {};
+      body.innerHTML = `<form id="siteForm">
+        ${fieldHtml({ name: 'site_title', label: 'Site title', value: st.site_title, required: true })}
+        ${fieldHtml({ name: 'tagline', label: 'Tagline', value: st.tagline })}
+        ${fieldHtml({ name: 'author', label: 'Author line', value: st.author })}
+        ${fieldHtml({ name: 'footer_note', label: 'Footer note (optional)', value: st.footer_note })}
+        <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save site text</button></form>`;
+      body.querySelector('#siteForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const v = Object.fromEntries(new FormData(e.target).entries());
+        if (!v.site_title.trim()) return toast('Site title is required.', 'err');
+        await run(async () => { must(await sb.from('site_settings').upsert({ id: 1, ...v, updated_at: new Date().toISOString() })); await reload(); }, 'Site text saved.');
+      });
+    } else if (t === 'admins') {
+      body.innerHTML = '<div class="loading" style="padding:30px 0"><div class="spin"></div></div>';
+      const rows = await run(async () => must(await sb.from('admins').select('*').order('role', { ascending: false }).order('email')));
+      if (!rows) { body.innerHTML = ''; return; }
+      body.innerHTML = `
+        ${rows.map(r => `<div class="list-row"><i class="fa-solid ${r.role === 'owner' ? 'fa-crown' : 'fa-user-pen'}" style="color:${r.role === 'owner' ? 'var(--warn)' : 'var(--muted)'}"></i>
+          <span class="grow">${esc(r.email)}${r.email === S.user.email.toLowerCase() ? ' <small style="color:var(--dim)">(you)</small>' : ''}</span>
+          <span class="chip ${r.role === 'owner' ? '' : 'grey'}">${r.role === 'owner' ? 'Owner' : 'Collaborator'}</span>
+          ${isOwner() && r.role === 'admin' ? `<button class="icon-btn del" data-rm-admin="${esc(r.email)}" title="Remove"><i class="fa-solid fa-user-minus"></i></button>` : ''}</div>`).join('')}
+        ${isOwner() ? `<form id="addAdmin" style="margin-top:16px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="field" style="flex:1;min-width:200px;margin:0"><label>Add a collaborator's e-mail</label><input type="email" name="email" required placeholder="classmate@gmail.com"></div>
+            <div class="field" style="margin:0;width:170px"><label>Role</label><select name="role"><option value="admin">Collaborator</option><option value="owner">Owner</option></select></div>
+            <button class="btn primary" type="submit"><i class="fa-solid fa-user-plus"></i> Add</button></div>
+          <p class="hint" style="font-size:12px;color:var(--dim);margin-top:10px">Collaborators can upload, edit and delete content. Owners can also add or remove collaborators. They sign in with Google (or an e-mail link) using this exact address. To remove an owner, use the Supabase SQL editor.</p></form>`
+          : `<p style="font-size:13px;color:var(--dim)">Only owners can add or remove collaborators.</p>`}`;
+      body.querySelector('#addAdmin')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = e.target.email.value.trim().toLowerCase(), role = e.target.role.value;
+        if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Please enter a valid e-mail.', 'err');
+        const r = await run(async () => must(await sb.from('admins').insert({ email, role, added_by: S.user.email })), `${email} can now edit the site.`);
+        if (r !== undefined) show('admins');
+      });
+      body.querySelectorAll('[data-rm-admin]').forEach(b => b.addEventListener('click', async () => {
+        const email = b.dataset.rmAdmin;
+        const ok = await confirmModal(`Remove ${email}?`, 'They will no longer be able to edit the site.', 'Remove');
+        if (!ok) return;
+        const r = await run(async () => must(await sb.from('admins').delete().eq('email', email)), 'Removed.');
+        if (r !== undefined) show('admins');
+      }));
+    } else {
+      const files = S.materials.filter(x => x.storage_path);
+      const used = files.reduce((n, x) => n + (+x.size_bytes || 0), 0), quota = CFG.STORAGE_QUOTA_GB * 1073741824;
+      const pct = Math.min(100, used / quota * 100);
+      const big = files.slice().sort((a, b) => b.size_bytes - a.size_bytes).slice(0, 8);
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><b>${fmtSize(used) || '0 KB'} used</b><span style="color:var(--dim)">of ${CFG.STORAGE_QUOTA_GB} GB (Free plan)</span></div>
+        <div class="bar"><div style="width:${pct}%;${pct > 85 ? 'background:var(--warn)' : ''}"></div></div>
+        <p style="font-size:13px;color:var(--dim)">${plural(files.length, 'uploaded file')} · ${plural(S.materials.length - files.length, 'link')} (links use no storage).
+          Tip: keep long videos on YouTube (Unlisted) or Google Drive and add them as links — they don't count against your storage or monthly bandwidth.</p>
+        ${big.length ? `<h4 style="margin:18px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Largest files</h4>
+          ${big.map(x => `<div class="list-row"><span class="kind ${x.kind}" style="width:28px;height:28px;font-size:12px"><i class="fa-solid ${kindIcon(x.kind)}"></i></span><span class="grow">${esc(x.title)}<br><small style="color:var(--dim)">${esc(subject(x.subject_id)?.title || '')}</small></span><b style="font-size:13px">${fmtSize(x.size_bytes)}</b></div>`).join('')}` : ''}`;
+    }
+  }
+  show(tab);
+}
+
+/* ---------- viewer ---------- */
+const PV = { token: 0, doc: null, zoom: 1, obs: null };
+function openViewer(m) {
+  const url = matUrl(m);
+  const e = extOf(m.storage_path || m.url);
+  const vEmb = !m.storage_path && videoEmbed(m.url);
+  const dEmb = !m.storage_path && driveEmbed(m.url);
+  const s = subject(m.subject_id), t = m.topic_id && topic(m.topic_id);
+  // Plain website links just open in a new tab
+  if (!m.storage_path && !vEmb && !dEmb && m.kind === 'link') { window.open(url, '_blank', 'noopener'); return; }
+
+  $('#vTitle').innerHTML = `${esc(m.title)}<small>${esc(s?.title || '')}${t ? ' › ' + esc(t.title) : ''}</small>`;
+  const dl = m.storage_path ? `${url}?download=${encodeURIComponent(safeName(m.title) + (e ? '.' + e : ''))}` : url;
+  const tools = [];
+  const body = $('#vBody');
+  body.innerHTML = '';
+  if (m.storage_path && m.kind === 'pdf' || (!m.storage_path && m.kind === 'pdf' && !dEmb)) {
+    tools.push(`<button class="icon-btn" data-act="pdf-zoom" data-f="0.8" title="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+      <span class="pg" id="pvPg">…</span>
+      <button class="icon-btn" data-act="pdf-zoom" data-f="1.25" title="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>`);
+    openPdf(url, body);
+  } else if (vEmb || dEmb) {
+    body.innerHTML = `<iframe class="v-frame" src="${esc(vEmb ? vEmb.src : dEmb)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  } else if (m.kind === 'video') {
+    body.innerHTML = `<div class="v-center"><video src="${esc(url)}" controls playsinline preload="metadata" controlsList="nodownload"></video></div>`;
+  } else if (m.kind === 'image') {
+    body.innerHTML = `<div class="v-center"><img src="${esc(url)}" alt="${esc(m.title)}"></div>`;
+  } else if (OFFICE.includes(e) && m.storage_path) {
+    body.innerHTML = `<iframe class="v-frame" style="background:#fff" src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}" allowfullscreen></iframe>`;
+  } else {
+    body.innerHTML = `<div class="v-center"><div class="v-msg"><i class="fa-solid fa-file-arrow-down"></i><p>This file can't be previewed here.</p><a class="btn primary" href="${esc(dl)}" target="_blank" rel="noopener">Download ${esc(e.toUpperCase() || 'file')}</a></div></div>`;
+  }
+  tools.push(`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener" title="Open in new tab"><i class="fa-solid fa-up-right-from-square"></i><span class="hide-sm"> Open</span></a>`);
+  if (m.storage_path) tools.push(`<a class="btn sm primary" href="${esc(dl)}" title="Download"><i class="fa-solid fa-download"></i><span class="hide-sm"> Download</span></a>`);
+  $('#vTools').innerHTML = tools.join('');
+  $('#viewer').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeViewer() {
+  PV.token++;
+  PV.obs?.disconnect(); PV.obs = null;
+  try { PV.doc?.destroy(); } catch (_) {}
+  PV.doc = null;
+  $('#vBody').innerHTML = '';
+  $('#viewer').classList.remove('on');
+  if (!modalStack.length) document.body.style.overflow = '';
+}
+async function openPdf(url, body) {
+  const token = ++PV.token;
+  PV.zoom = 1;
+  body.innerHTML = `<div class="pdf-scroll" id="pdfScroll"><div id="pdfPages"><div class="loading"><div class="spin"></div>Opening PDF…</div></div></div>`;
+  try {
+    const doc = await pdfjsLib.getDocument({ url }).promise;
+    if (token !== PV.token) { doc.destroy(); return; }
+    PV.doc = doc;
+    await layoutPdf(token);
+    $('#pdfScroll').addEventListener('scroll', updatePg, { passive: true });
+  } catch (e) {
+    console.error(e);
+    if (token !== PV.token) return;
+    body.innerHTML = `<iframe class="v-frame" style="background:#fff" src="${esc(url)}"></iframe>`;
+  }
+}
+async function layoutPdf(token, keepPage) {
+  const scroll = $('#pdfScroll'), pages = $('#pdfPages');
+  const first = await PV.doc.getPage(1);
+  const vp = first.getViewport({ scale: 1 });
+  const fit = Math.min(scroll.clientWidth - 16, 1000) / vp.width;
+  PV.scale = fit * PV.zoom;
+  const w = Math.floor(vp.width * PV.scale), h = Math.floor(vp.height * PV.scale);
+  if (token !== PV.token) return;
+  PV.obs?.disconnect();
+  pages.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 1; i <= PV.doc.numPages; i++) {
+    const d = document.createElement('div');
+    d.className = 'pdf-page'; d.dataset.p = i;
+    d.style.width = w + 'px'; d.style.height = h + 'px';
+    frag.appendChild(d);
+  }
+  pages.appendChild(frag);
+  PV.obs = new IntersectionObserver(ents => ents.forEach(en => en.isIntersecting && renderPdfPage(en.target, token)), { root: scroll, rootMargin: '1200px 0px' });
+  $$('.pdf-page', pages).forEach(d => PV.obs.observe(d));
+  if (keepPage) scroll.scrollTop = pages.children[keepPage - 1].offsetTop - 8;
+  updatePg();
+}
+async function renderPdfPage(el, token) {
+  if (el.dataset.done) return;
+  el.dataset.done = '1';
+  try {
+    const page = await PV.doc.getPage(+el.dataset.p);
+    if (token !== PV.token) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: PV.scale * dpr });
+    const c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    el.style.width = Math.floor(vp.width / dpr) + 'px'; el.style.height = Math.floor(vp.height / dpr) + 'px';
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    if (token === PV.token) el.appendChild(c);
+  } catch (e) { delete el.dataset.done; }
+}
+function currentPage() {
+  const sc = $('#pdfScroll'); if (!sc) return 1;
+  const kids = $('#pdfPages').children, y = sc.scrollTop + sc.clientHeight / 3;
+  let lo = 0, hi = kids.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (kids[mid].offsetTop <= y) lo = mid; else hi = mid - 1; }
+  return lo + 1;
+}
+function updatePg() { const el = $('#pvPg'); if (el && PV.doc) el.textContent = `${currentPage()} / ${PV.doc.numPages}`; }
+async function pdfZoom(f) {
+  if (!PV.doc) return;
+  const p = currentPage();
+  PV.zoom = Math.max(0.5, Math.min(4, PV.zoom * f));
+  await layoutPdf(PV.token, p);
+}
+let resizeT;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (PV.doc && $('#viewer').classList.contains('on')) layoutPdf(PV.token, currentPage()); }, 300); });
+
+/* ---------- click actions ---------- */
+const ACT = {
+  'signin': () => signInModal(),
+  'signout': async () => { await sb.auth.signOut(); S.user = null; S.role = null; render(); toast('Signed out.'); },
+  'admin-panel': () => adminPanel(),
+  'program-add': () => programForm(null),
+  'program-edit': d => programForm(program(d.id)),
+  'program-del': d => programDel(program(d.id)),
+  'subject-add': d => subjectForm(null, d.program),
+  'subject-edit': d => subjectForm(subject(d.id)),
+  'subject-del': d => subjectDel(subject(d.id)),
+  'topic-add': d => topicForm(null, d.subject),
+  'topic-bulk': d => topicBulk(d.subject),
+  'topic-edit': d => topicForm(topic(d.id)),
+  'topic-del': d => topicDel(topic(d.id)),
+  'topic-toggle': (d, el) => {
+    const box = el.closest('.topic');
+    const open = !S.open.has(d.id);
+    open ? S.open.add(d.id) : S.open.delete(d.id);
+    box.classList.toggle('open', open);
+    el.setAttribute('aria-expanded', open);
+  },
+  'toggle-all': d => {
+    const ts = topicsOf(d.subject), all = ts.every(t => S.open.has(t.id));
+    ts.forEach(t => all ? S.open.delete(t.id) : S.open.add(t.id));
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  },
+  'mat-edit': d => matEdit(material(d.id)),
+  'mat-del': d => matDel(material(d.id)),
+  'mat-open': d => { const m = material(d.id); if (m) openViewer(m); },
+  'move': d => move(d.type, d.id, +d.dir),
+  'upload': d => uploadModal(d.subject, d.topic || null),
+  'link-add': d => linkModal(d.subject, d.topic || null),
+  'viewer-close': () => closeViewer(),
+  'pdf-zoom': d => pdfZoom(+d.f)
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !ACT[el.dataset.act]) return;
+  e.preventDefault(); e.stopPropagation();
+  ACT[el.dataset.act](el.dataset, el);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (modalStack.length) closeModal();
+  else if ($('#viewer').classList.contains('on')) closeViewer();
+});
+window.addEventListener('popstate', () => { if ($('#viewer').classList.contains('on')) closeViewer(); });
+
+/* ---------- boot ---------- */
+(async function boot() {
+  if (!CONFIGURED) return renderSetup();
+  try {
+    const hadCode = /[?&](code|error_description)=/.test(location.search);
+    const err = new URLSearchParams(location.search).get('error_description');
+    await refreshAuth();               // waits for Supabase to finish any sign-in redirect
+    if (hadCode) {
+      const ret = sessionStorage.getItem('returnHash') || '#/';
+      sessionStorage.removeItem('returnHash');
+      history.replaceState(null, '', location.pathname + ret);
+    }
+    await loadAll();
+    render();
+    if (err) toast(err, 'err', 7000);
+    else if (hadCode) await afterSignIn().then(render);
+  } catch (e) {
+    console.error(e);
+    $('#app').innerHTML = `<div class="empty-big" style="margin-top:30px"><i class="fa-solid fa-triangle-exclamation"></i><b>Couldn't load the library</b>${esc(friendlyError(e))}<br><br><button class="btn" onclick="location.reload()">Try again</button></div>`;
+  }
+  S.booted = true;
+  sb.auth.onAuthStateChange((event) => {
+    if (!S.booted) return;
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(async () => {
+      const wasUser = S.user?.id;
+      await refreshAuth();
+      if (event === 'SIGNED_IN' && S.user?.id !== wasUser) await afterSignIn();
+      render();
+    }, 0);
+  });
+})();
+</script>
+</body>
+</html>
