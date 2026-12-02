@@ -74,7 +74,7 @@
     <!-- Header -->
     <header class="border-b border-cardborder bg-cardbg/95 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-2 sm:space-x-3 cursor-pointer" onclick="switchTab('search')">
+            <div class="flex items-center space-x-2 sm:space-x-3 cursor-pointer select-none" onclick="logoTap()">
                 <div class="w-9 h-9 rounded-lg bg-crimson-600 flex items-center justify-center font-bold text-white shadow-lg shadow-crimson-900/40 shrink-0">
                     <i class="fa-solid text-base sm:text-lg">⚖️</i>
                 </div>
@@ -89,9 +89,10 @@
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <!-- Desktop Nav Buttons -->
                 <div class="hidden md:flex items-center space-x-2">
-                    <button onclick="switchTab('masteral')" class="text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-cardborder/50 hover:bg-cardborder text-gray-300 hover:text-white transition border border-gray-800 flex items-center gap-2">
+                    <button id="modeToggle" onclick="toggleMode()" title="Switch between Bachelor and Masteral" class="text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-cardborder/50 hover:bg-cardborder text-gray-300 hover:text-white transition border border-gray-800 flex items-center gap-2">
                         <i class="fa-solid fa-user-graduate text-crimson-600"></i>
                         <span>Masteral</span>
+                        <i class="fa-solid fa-arrow-right-arrow-left text-[10px] text-gray-500"></i>
                     </button>
                     <button onclick="switchTab('quiz')" class="text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-crimson-950 hover:bg-crimson-900 text-crimson-400 border border-crimson-800 transition flex items-center gap-2 font-medium">
                         <i class="fa-solid fa-graduation-cap"></i>
@@ -122,8 +123,8 @@
             <button onclick="switchTab('search'); toggleMobileNav();" class="w-full text-left text-sm p-3 rounded-xl bg-cardbg text-gray-200 flex items-center gap-3">
                 <i class="fa-solid fa-magnifying-glass text-crimson-500"></i> Search the Library
             </button>
-            <button onclick="switchTab('masteral'); toggleMobileNav();" class="w-full text-left text-sm p-3 rounded-xl bg-cardbg text-gray-200 flex items-center gap-3">
-                <i class="fa-solid fa-user-graduate text-crimson-500"></i> Masteral (MSCJ)
+            <button id="modeToggleM" onclick="toggleMode(); toggleMobileNav();" class="w-full text-left text-sm p-3 rounded-xl bg-cardbg text-gray-200 flex items-center gap-3">
+                <i class="fa-solid fa-user-graduate text-crimson-500"></i> <span>Masteral (MSCJ)</span>
             </button>
             <button onclick="switchTab('quiz'); toggleMobileNav();" class="w-full text-left text-sm p-3 rounded-xl bg-cardbg text-gray-200 flex items-center gap-3">
                 <i class="fa-solid fa-graduation-cap text-crimson-500"></i> Mock Exam Simulator
@@ -189,15 +190,6 @@
                 </div>
             </div>
 
-            <!-- Masteral shortcut -->
-            <div class="max-w-3xl mx-auto -mt-2">
-                <button type="button" onclick="switchTab('masteral')" class="w-full text-left bg-cardbg border border-cardborder hover:border-crimson-700 rounded-2xl px-4 py-3 flex items-center gap-3 transition group">
-                    <span class="w-9 h-9 rounded-lg bg-crimson-950 border border-crimson-900 text-crimson-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-graduate"></i></span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-white">Masteral (MSCJ)</span><span class="block text-[11px] text-gray-500">Graduate reports, lecture videos and readings by subject</span></span>
-                    <i class="fa-solid fa-arrow-right text-gray-600 group-hover:text-crimson-500 text-xs"></i>
-                </button>
-            </div>
-
             <!-- AI Response Container -->
             <div id="aiResponseContainer" class="max-w-4xl mx-auto hidden transition-all duration-300">
                 <div class="bg-cardbg border border-cardborder rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-2xl relative">
@@ -212,6 +204,7 @@
                                 <p class="text-[11px] sm:text-xs text-gray-400" id="groundedStats">Answers found in your uploaded books</p>
                             </div>
                         </div>
+                        <button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shrink-0"><i class="fa-solid fa-house"></i> Back to Home</button>
 
 </div>
 
@@ -233,6 +226,8 @@
 
         <!-- MOCK EXAM & QUIZ VIEW -->
         <div id="viewQuiz" class="hidden space-y-6 sm:space-y-8 max-w-4xl mx-auto">
+            <div class="flex justify-end"><button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shrink-0"><i class="fa-solid fa-house"></i> Back to Home</button></div>
+
             <!-- Exam Config Card -->
             <div id="quizSetupCard" class="bg-cardbg border border-cardborder rounded-2xl p-4 sm:p-8 space-y-5 shadow-2xl">
                 <div class="border-b border-cardborder pb-3">
@@ -357,9 +352,7 @@
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-400">Terms that often come out in the board exam, grouped by subject area.</p>
                 </div>
-                <button onclick="switchTab('search')" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto shadow-lg">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Search
-                </button>
+                <button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto shadow-lg"><i class="fa-solid fa-house"></i> Back to Home</button>
             </div>
 
             <div class="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
@@ -395,16 +388,6 @@
                 <p class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5">By Rex Belli R. Batenga, RCrim</p>
             </div>
             
-            <div class="flex items-center space-x-4 sm:space-x-6">
-                <span class="text-gray-600 text-[11px] sm:text-xs">Storage: <span id="dbStatus" class="text-amber-500 font-mono">● Local Cache</span></span>
-                <!-- Concealed Admin Terminal Button -->
-                <button 
-                    onclick="openAdminAuthModal()" 
-                    title="System Terminal"
-                    class="w-4 h-4 rounded-full bg-cardborder hover:bg-crimson-600 transition cursor-pointer opacity-60 hover:opacity-100 flex items-center justify-center text-[8px] text-gray-400">
-                    ⚙️
-                </button>
-            </div>
         </div>
     </footer>
 
@@ -756,6 +739,7 @@
                 <button type="button" onclick="pvZoom(1.2)" class="w-8 h-8 rounded-lg bg-darkbg border border-cardborder text-gray-200 hover:border-crimson-600" aria-label="Zoom in"><i class="fa-solid fa-plus text-xs"></i></button>
             </div>
             <a id="pvDownload" href="#" download class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white font-medium px-3.5 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">Download PDF</span></a>
+<button type="button" onclick="goHome()" class="h-9 px-3 rounded-lg bg-darkbg border border-cardborder text-gray-200 hover:border-crimson-600 text-xs flex items-center gap-1.5" title="Back to Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></button>
             <button type="button" onclick="closeBook()" class="w-9 h-9 rounded-lg bg-darkbg border border-cardborder text-gray-200 hover:border-crimson-600" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="pvResults" class="hidden absolute right-2 sm:right-5 top-[4.5rem] sm:top-[3.9rem] z-10 w-[min(94vw,26rem)] max-h-[60vh] overflow-y-auto bg-cardbg border border-cardborder rounded-xl shadow-2xl"></div>
@@ -774,6 +758,7 @@
             </div>
             <a id="mvOpen" href="#" target="_blank" rel="noopener" class="text-xs bg-darkbg border border-cardborder hover:border-crimson-600 text-gray-200 px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-up-right-from-square"></i><span class="hidden sm:inline">Open</span></a>
             <a id="mvDownload" href="#" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white font-medium px-3 py-2 rounded-lg flex items-center gap-2"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">Download</span></a>
+            <button type="button" onclick="goHome()" class="h-9 px-3 rounded-lg bg-darkbg border border-cardborder text-gray-200 hover:border-crimson-600 text-xs flex items-center gap-1.5" title="Back to Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></button>
             <button type="button" onclick="closeMedia()" class="w-9 h-9 rounded-lg bg-darkbg border border-cardborder text-gray-200 hover:border-crimson-600" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="mvBody" class="flex-1 min-h-0 flex"></div>
@@ -1865,6 +1850,7 @@
             document.getElementById('viewQuiz').classList.add('hidden');
             document.getElementById('viewMasteral').classList.add('hidden');
             if (view !== 'masteral' && location.hash.startsWith('#masteral')) history.replaceState(null, '', location.pathname + location.search);
+            updateModeToggle(view);
 
             if (view === 'masteral') {
                 document.getElementById('viewMasteral').classList.remove('hidden');
@@ -1918,6 +1904,46 @@
             list.innerHTML = html || '<p class="text-sm text-gray-400">No terms match your search. Try a shorter word or choose "All areas".</p>';
         }
         function renderRepository() { renderLibrary(); }
+
+        // ---- Bachelor / Masteral toggle in the header ----
+        let currentMode = 'bachelor';
+        function toggleMode() { if (currentMode === 'masteral') goHome(); else switchTab('masteral'); }
+        function updateModeToggle(view) {
+            currentMode = view === 'masteral' ? 'masteral' : 'bachelor';
+            const toM = currentMode === 'bachelor';
+            const icon = toM ? 'fa-user-graduate' : 'fa-scale-balanced';
+            const d = document.getElementById('modeToggle');
+            if (d) d.innerHTML = `<i class="fa-solid ${icon} text-crimson-600"></i><span>${toM ? 'Masteral' : 'Bachelor'}</span><i class="fa-solid fa-arrow-right-arrow-left text-[10px] text-gray-500"></i>`;
+            const m = document.getElementById('modeToggleM');
+            if (m) m.innerHTML = `<i class="fa-solid ${icon} text-crimson-500"></i> <span>${toM ? 'Masteral (MSCJ)' : 'Bachelor (BSCrim) — Board Review'}</span>`;
+        }
+
+        // ---- Back to Home: closes anything open and returns to the search page ----
+        function goHome() {
+            const quizRunning = !document.getElementById('quizContainer').classList.contains('hidden');
+            if (quizRunning && !confirm("Leave the exam? Your answers so far will be lost.")) return;
+            if (quizRunning) resetQuizView();
+            if (!document.getElementById('pvOverlay').classList.contains('hidden')) closeBook();
+            if (!document.getElementById('mvOverlay').classList.contains('hidden')) closeMedia();
+            document.getElementById('mobileNavMenu').classList.add('hidden');
+            if (typeof MS !== 'undefined') MS.subject = null;
+            document.getElementById('aiResponseContainer').classList.add('hidden');
+            document.getElementById('aiOutputContent').innerHTML = '';
+            document.getElementById('userQuery').value = '';
+            hideSuggest();
+            switchTab('search');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---- Secret admin entry: tap the logo 5 times quickly ----
+        let logoTaps = 0, logoTimer = null;
+        function logoTap() {
+            logoTaps++;
+            clearTimeout(logoTimer);
+            logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+            if (logoTaps >= 5) { logoTaps = 0; openAdminAuthModal(); return; }
+            if (logoTaps === 1) goHome();
+        }
 
         // #masteral or #masteral/<subject id> opens the Masteral tab directly (shareable links)
         function routeFromHash() {
@@ -2012,14 +2038,14 @@
 
         function msHomeView() {
             const p = MS.program;
-            if (!p) return `<div class="bg-cardbg border border-dashed border-cardborder rounded-2xl p-8 text-center text-sm text-gray-400"><i class="fa-solid fa-user-graduate text-3xl text-crimson-600 mb-3 block"></i><b class="text-white block mb-1">The Masteral section isn't set up yet.</b>${msAdmin() ? `<button onclick="msAct('program-create','')" class="mt-4 text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl">Set up the Masteral section</button>` : 'Check back soon.'}</div>`;
+            if (!p) return `<div class="flex justify-end mb-4"><button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shrink-0"><i class="fa-solid fa-house"></i> Back to Home</button></div><div class="bg-cardbg border border-dashed border-cardborder rounded-2xl p-8 text-center text-sm text-gray-400"><i class="fa-solid fa-user-graduate text-3xl text-crimson-600 mb-3 block"></i><b class="text-white block mb-1">The Masteral section isn't set up yet.</b>${msAdmin() ? `<button onclick="msAct('program-create','')" class="mt-4 text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl">Set up the Masteral section</button>` : 'Check back soon.'}</div>`;
             return `
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cardborder">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-user-graduate text-crimson-600"></i> ${escHtml(p.title)} ${p.subtitle ? `<span class="text-[10px] sm:text-xs px-2 py-0.5 bg-crimson-950 text-crimson-400 border border-crimson-900 rounded-lg font-mono font-bold">${escHtml(p.subtitle)}</span>` : ''}</h2>
                     <p class="text-xs sm:text-sm text-gray-400 mt-1">${escHtml(p.description || 'Graduate-level reports, lecture videos and readings.')}</p>
                 </div>
-                ${msAdmin() ? `<div class="flex flex-wrap gap-2">${msTool('subject-add', '', 'fa-plus', 'Add subject', true)}${msTool('program-edit', p.id, 'fa-pen', 'Edit section')}</div>` : ''}
+                <div class="flex flex-wrap gap-2">${msAdmin() ? msTool('subject-add', '', 'fa-plus', 'Add subject', true) + msTool('program-edit', p.id, 'fa-pen', 'Edit section') : ''}<button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shrink-0"><i class="fa-solid fa-house"></i> Back to Home</button></div>
             </div>
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
@@ -2113,7 +2139,10 @@
                 </div>`;
             };
             return `
-            <button type="button" onclick="msBack()" class="text-xs text-gray-400 hover:text-white flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> All Masteral subjects</button>
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="msBack()" class="text-xs text-gray-400 hover:text-white flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> All Masteral subjects</button>
+                <button type="button" onclick="goHome()" class="text-xs bg-crimson-600 hover:bg-crimson-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shrink-0"><i class="fa-solid fa-house"></i> Back to Home</button>
+            </div>
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-cardborder">
                 <div>
                     <div class="flex flex-wrap gap-2 mb-2">${s.code ? `<span class="text-[10px] px-2 py-0.5 bg-crimson-950 text-crimson-400 border border-crimson-900 rounded-lg font-mono font-bold">${escHtml(s.code)}</span>` : ''}${s.group_label ? `<span class="text-[10px] px-2 py-0.5 bg-darkbg text-gray-400 border border-cardborder rounded-lg uppercase tracking-wider">${escHtml(s.group_label)}</span>` : ''}</div>
