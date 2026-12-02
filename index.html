@@ -1257,7 +1257,7 @@
             try {
                 if (!pdfCache[src.key]) {
                     const res = await fetch(src.url);
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (!res.ok) throw new Error(res.status === 404 ? 'missing' : 'HTTP ' + res.status);
                     pdfCache[src.key] = new Uint8Array(await res.arrayBuffer());
                 }
                 if (token !== pv.opening) return;
@@ -1274,7 +1274,14 @@
                 loadOutline();
                 pvStartIndex(token);
                 if (page) pvGo(page);
-            } catch (e) { console.error(e); pagesEl.innerHTML = '<div class="text-center text-gray-300 text-sm py-20">Could not open this book here. Please use the Download button.</div>'; }
+            } catch (e) {
+                console.error(e);
+                const missing = e && e.message === 'missing';
+                pagesEl.innerHTML = missing
+                    ? '<div class="text-center text-gray-300 text-sm py-20 px-4 max-w-lg mx-auto"><i class="fa-solid fa-book-skull text-3xl text-crimson-600 block mb-3"></i>This book file isn\'t on the website yet.' + (window.cloud && window.cloud.role ? '<div class="text-[11px] text-gray-500 mt-2 font-mono break-all">Admin note: ' + escHtml(src.url) + ' was not found. Make sure the public/books folder is uploaded to GitHub (and not blocked by .gitignore).</div>' : '<div class="text-xs text-gray-500 mt-2">Please check back later.</div>') + '</div>'
+                    : '<div class="text-center text-gray-300 text-sm py-20">Could not open this book here. Please check your internet connection, or use the Download button.</div>';
+                if (missing) document.getElementById('pvDownload').removeAttribute('href');
+            }
         }
 
         async function layoutBook() {
